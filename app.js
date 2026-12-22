@@ -1,0 +1,216 @@
+(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const shell = $('#gameShell');
+  const splash = $('#splash');
+  const titleScreen = $('#titleScreen');
+  const backdrop = $('#modalBackdrop');
+  const dialog = $('#dialog');
+  const toast = $('#toast');
+  const SAVE_KEY = 'soul-of-karma-saves-v1';
+  const PREF_KEY = 'soul-of-karma-options-v1';
+  const defaults = {master: 70, bgm: 60, sfx: 80, brightness: 100, language: 'vi', fps: '60', size: 'windowed'};
+  let prefs = {...defaults, ...readJSON(PREF_KEY, {})};
+  let saves = readJSON(SAVE_KEY, {});
+  let toastTimer;
+  let pauseWasOpen = false;
+
+  function readJSON(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
+  }
+  function persistPrefs() { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); }
+  function persistSaves() { localStorage.setItem(SAVE_KEY, JSON.stringify(saves)); updateContinue(); }
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+  function openDialog(content) {
+    dialog.innerHTML = content;
+    backdrop.classList.remove('is-hidden');
+    const close = dialog.querySelector('[data-close]');
+    if (close) close.addEventListener('click', closeDialog);
+    backdrop.addEventListener('click', backdropClose, {once: true});
+  }
+  function backdropClose(event) { if (event.target === backdrop) closeDialog(); }
+  function closeDialog() {
+    backdrop.classList.add('is-hidden');
+    dialog.innerHTML = '';
+    pauseWasOpen = false;
+  }
+  function nowString() { return new Date().toLocaleString(prefs.language === 'en' ? 'en-GB' : 'vi-VN', {dateStyle:'medium', timeStyle:'short'}); }
+  function updateContinue() {
+    const latest = Object.values(saves).sort((a,b) => b.updated - a.updated)[0];
+    $('#continueNote').textContent = latest ? `${latest.name || 'NHÂN VẬT'} · ${latest.chapter}` : (prefs.language === 'en' ? 'NO SAVE DATA' : 'CHƯA CÓ DỮ LIỆU');
+    $('#continueButton').classList.toggle('has-save', !!latest);
+  }
+  function esc(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function slotsMarkup(mode) {
+    return `<div class="slot-list">${Array.from({length:34}, (_, i) => {
+      const num = String(i + 1).padStart(2, '0');
+      const save = saves[i + 1];
+      return `<button class="save-slot ${save ? '' : 'empty'}" data-slot="${i + 1}" data-mode="${mode}"><span class="slot-top"><span>${mode === 'save' ? 'LƯU TRÒ CHƠI' : 'DỮ LIỆU LƯU'} ${num}</span><span>${save ? '◆' : '—'}</span></span><span class="slot-meta">${save ? `${esc(save.chapter)} · ${esc(save.name || 'Nhân vật')}<br>${esc(save.date)}` : 'Ô trống · Chưa có dữ liệu'}</span></button>`;
+    }).join('')}</div>`;
+  }
+  function dialogHeader(kicker, title) {
+    return `<div class="dialog-head"><div><div class="dialog-kicker">${kicker}</div><h2 id="dialogTitle">${title}</h2></div><button class="dialog-close" data-close aria-label="Đóng">×</button></div>`;
+  }
+  function openSaves(mode = 'load') {
+    const isSave = mode === 'save';
+    openDialog(`${dialogHeader(isSave ? 'TIẾN TRÌNH' : 'HỒ SƠ HÀNH TRÌNH', isSave ? 'Lưu trò chơi' : 'Tải trò chơi')}
+      <p class="dialog-copy">${isSave ? 'Chọn một trong 34 ô để ghi lại màn chương hiện tại và ngày giờ lưu.' : 'Chọn hồ sơ đã lưu để tiếp tục hành trình. Ô trống chưa có dữ liệu.'}</p>
+      ${slotsMarkup(mode)}<div class="dialog-actions"><button class="dialog-button" data-close>Đóng</button></div>`);
+    dialog.querySelectorAll('.save-slot').forEach(button => button.addEventListener('click', () => {
+      const slot = Number(button.dataset.slot);
+      if (button.dataset.mode === 'save') {
+        const existing = saves[slot];
+        saves[slot] = {name: existing?.name || 'Lữ khách', chapter: existing?.chapter || 'Màn hình bắt đầu', date: nowString(), updated: Date.now()};
+        persistSaves();
+        showToast(`Đã lưu vào ô ${String(slot).padStart(2, '0')}`);
+        openSaves('save');
+      } else if (saves[slot]) {
+        closeDialog();
+        showToast(`Đã tải ${saves[slot].chapter} · ${saves[slot].name || 'Lữ khách'}`);
+      } else {
+        showToast(`Ô ${String(slot).padStart(2, '0')} đang trống`);
+      }
+    }));
+  }
+  function openSettings() {
+    openDialog(`${dialogHeader('TÙY CHỈNH TRẢI NGHIỆM', prefs.language === 'en' ? 'Settings' : 'Cài đặt')}
+      <div class="setting-row"><label class="setting-name" for="master">${prefs.language === 'en' ? 'Master volume' : 'Âm lượng tổng'}</label><input id="master" type="range" min="0" max="100" value="${prefs.master}"><span class="setting-value">${prefs.master}%</span></div>
+      <div class="setting-row"><label class="setting-name" for="bgm">BGM</label><input id="bgm" type="range" min="0" max="100" value="${prefs.bgm}"><span class="setting-value">${prefs.bgm}%</span></div>
+      <div class="setting-row"><label class="setting-name" for="sfx">SFX</label><input id="sfx" type="range" min="0" max="100" value="${prefs.sfx}"><span class="setting-value">${prefs.sfx}%</span></div>
+      <div class="setting-row"><label class="setting-name" for="brightness">${prefs.language === 'en' ? 'Brightness' : 'Độ sáng'}</label><input id="brightness" type="range" min="60" max="140" value="${prefs.brightness}"><span class="setting-value">${prefs.brightness}%</span></div>
+      <div class="setting-row select-row"><label class="setting-name" for="language">${prefs.language === 'en' ? 'Language' : 'Ngôn ngữ'}</label><select id="language"><option value="vi" ${prefs.language === 'vi' ? 'selected' : ''}>Tiếng Việt</option><option value="en" ${prefs.language === 'en' ? 'selected' : ''}>English</option></select></div>
+      <div class="setting-row select-row"><label class="setting-name" for="size">${prefs.language === 'en' ? 'Screen size' : 'Kích cỡ màn hình'}</label><select id="size"><option value="windowed" ${prefs.size === 'windowed' ? 'selected' : ''}>${prefs.language === 'en' ? 'Windowed' : 'Cửa sổ'}</option><option value="fullscreen" ${prefs.size === 'fullscreen' ? 'selected' : ''}>Full Screen</option><option value="1280x720" ${prefs.size === '1280x720' ? 'selected' : ''}>1280 × 720</option><option value="1600x900" ${prefs.size === '1600x900' ? 'selected' : ''}>1600 × 900</option><option value="1920x1080" ${prefs.size === '1920x1080' ? 'selected' : ''}>1920 × 1080</option></select></div>
+      <div class="setting-row select-row"><label class="setting-name" for="fps">FPS</label><select id="fps">${[30,60,80,90,120].map(v => `<option value="${v}" ${String(prefs.fps) === String(v) ? 'selected' : ''}>${v} FPS</option>`).join('')}</select></div>
+      <div class="dialog-actions"><button class="dialog-button" id="settingsSave">${prefs.language === 'en' ? 'Save game' : 'Lưu trò chơi'}</button><button class="dialog-button primary" data-close>${prefs.language === 'en' ? 'Done' : 'Hoàn tất'}</button></div>`);
+    ['master','bgm','sfx','brightness'].forEach(id => dialog.querySelector(`#${id}`).addEventListener('input', event => {
+      prefs[id] = Number(event.target.value);
+      event.target.nextElementSibling.textContent = `${prefs[id]}%`;
+      if (id === 'brightness') shell.style.filter = `brightness(${prefs.brightness}%)`;
+      persistPrefs();
+    }));
+    dialog.querySelector('#language').addEventListener('change', event => {
+      prefs.language = event.target.value; persistPrefs();
+      showToast(prefs.language === 'en' ? 'Language changed to English' : 'Đã chọn Tiếng Việt');
+      openSettings();
+    });
+    dialog.querySelector('#fps').addEventListener('change', event => { prefs.fps = event.target.value; persistPrefs(); showToast(`Đã chọn ${prefs.fps} FPS`); });
+    dialog.querySelector('#size').addEventListener('change', async event => {
+      prefs.size = event.target.value; persistPrefs();
+      if (prefs.size === 'fullscreen' && document.documentElement.requestFullscreen) {
+        try { await document.documentElement.requestFullscreen(); } catch { showToast('Trình duyệt không cho phép chế độ toàn màn hình'); }
+      } else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+      showToast(prefs.size === 'fullscreen' ? 'Đã bật Full Screen' : `Đã chọn ${prefs.size}`);
+    });
+    dialog.querySelector('#settingsSave').addEventListener('click', () => { closeDialog(); openSaves('save'); });
+  }
+  function openGuide() {
+    openDialog(`${dialogHeader('HƯỚNG DẪN ĐIỀU KHIỂN', 'Bước vào Milley Vall')}
+      <div class="guide-grid"><article class="guide-card"><h3>PC · Bàn phím & chuột</h3>
+        <div class="key-row"><span>Tiến / Lùi</span><span>W / S</span></div><div class="key-row"><span>Trái / Phải</span><span>A / D</span></div><div class="key-row"><span>Đi / Chạy</span><span>Shift</span></div><div class="key-row"><span>Tấn công</span><span>Chuột trái</span></div><div class="key-row"><span>Né tránh</span><span>Chuột phải</span></div><div class="key-row"><span>Phóng to / thu nhỏ</span><span>Con lăn chuột</span></div><div class="key-row"><span>Nhảy</span><span>Space</span></div><div class="key-row"><span>Xoay góc nhìn</span><span>Lắc / kéo chuột</span></div></article>
+      <article class="guide-card"><h3>Mobile · Cảm ứng</h3><div class="mobile-note">Điều khiển kiểu game nhập vai hành động: joystick ảo bên trái để di chuyển, cụm nút cảm ứng bên phải cho thao tác, né tránh và tương tác. Vuốt màn hình để xoay góc nhìn.</div><div class="mobile-joystick">✥</div></article></div>
+      <p class="dialog-copy" style="font-size:12px;margin-bottom:0">Bản dựng hiện tại tập trung vào màn hình mở đầu; điều khiển trong hành trình sẽ được triển khai ở bước tiếp theo.</p>
+      <div class="dialog-actions"><button class="dialog-button primary" data-close>Đã hiểu</button></div>`);
+  }
+  function openMenu() {
+    openDialog(`${dialogHeader('MENU TRÒ CHƠI', 'Hành trình')}
+      <div class="menu-dialog-actions"><button class="save-slot" data-menu="continue"><span class="slot-top"><span>Tiếp tục</span><span>↗</span></span><span class="slot-meta">Mở tiến trình gần nhất</span></button>
+      <button class="save-slot" data-menu="replay"><span class="slot-top"><span>Chơi lại</span><span>↺</span></span><span class="slot-meta">Tải lại toàn bộ chương hiện tại</span></button>
+      <button class="save-slot" data-menu="title"><span class="slot-top"><span>Trở về màn hình bắt đầu</span><span>⌂</span></span><span class="slot-meta">Quay lại màn hình chính</span></button>
+      <button class="save-slot" data-menu="settings"><span class="slot-top"><span>Cài đặt</span><span>⚙</span></span><span class="slot-meta">Âm thanh, ngôn ngữ, màn hình, FPS</span></button>
+      <button class="save-slot" data-menu="save"><span class="slot-top"><span>Save Game</span><span>▣</span></span><span class="slot-meta">34 ô lưu · ghi chú chương và ngày giờ</span></button>
+      <button class="save-slot" data-menu="chapters"><span class="slot-top"><span>Chọn chương</span><span>⌑</span></span><span class="slot-meta">Chưa mở khóa</span></button></div>
+      <div class="dialog-actions"><button class="dialog-button" id="menuSound">♫ ${$('#soundButton').classList.contains('is-on') ? 'Bật âm thanh' : 'Tắt âm thanh'}</button><button class="dialog-button" id="menuPause">Ⅱ Tạm dừng</button><button class="dialog-button primary" data-close>Đóng</button></div>`);
+    dialog.querySelectorAll('[data-menu]').forEach(button => button.addEventListener('click', () => {
+      const action = button.dataset.menu;
+      if (action === 'settings') openSettings();
+      else if (action === 'save') openSaves('save');
+      else if (action === 'chapters') openChapters();
+      else if (action === 'title') { closeDialog(); showToast('Bạn đang ở màn hình bắt đầu'); }
+      else if (action === 'continue') continueGame();
+      else if (action === 'replay') replayChapter();
+    }));
+    dialog.querySelector('#menuSound').addEventListener('click', toggleSound);
+    dialog.querySelector('#menuPause').addEventListener('click', () => { closeDialog(); openPause(); });
+  }
+  function openChapters() {
+    openDialog(`${dialogHeader('THƯ VIỆN CHƯƠNG', 'Chọn chương')}<div class="chapter-locked"><div class="lock-symbol">♙</div><p>Những cánh cửa vẫn đang khép kín.<br>Các chương sẽ được mở khóa khi câu chuyện được xây dựng.</p><span class="dialog-kicker">CHƯA MỞ KHÓA</span></div><div class="dialog-actions"><button class="dialog-button primary" data-close>Quay lại</button></div>`);
+  }
+  function openPause() {
+    pauseWasOpen = true;
+    openDialog(`${dialogHeader('TIẾN TRÌNH ĐÃ TẠM DỪNG', 'Tạm dừng')}<p class="dialog-copy">Tạm dừng tiến trình và quản lý điểm lưu trước khi tiếp tục hành trình.</p>
+      <div class="dialog-actions" style="justify-content:center;flex-wrap:wrap"><button class="dialog-button" id="pauseMenu">☰ Menu</button><button class="dialog-button" id="pauseSound">♫ ${$('#soundButton').classList.contains('is-on') ? 'Bật âm thanh' : 'Tắt âm thanh'}</button><button class="dialog-button primary" id="resumeButton">Ⅱ Tiếp tục</button></div>
+      <div class="dialog-actions"><button class="dialog-button" id="pauseCheckpoint">Tải điểm lưu trước</button><button class="dialog-button" id="pauseSave">Lưu tiến trình</button></div>`);
+    dialog.querySelector('#pauseMenu').addEventListener('click', openMenu);
+    dialog.querySelector('#pauseSound').addEventListener('click', toggleSound);
+    dialog.querySelector('#resumeButton').addEventListener('click', () => { closeDialog(); showToast('Đã tiếp tục'); });
+    dialog.querySelector('#pauseCheckpoint').addEventListener('click', () => openSaves('load'));
+    dialog.querySelector('#pauseSave').addEventListener('click', () => openSaves('save'));
+  }
+  function toggleSound() {
+    const button = $('#soundButton');
+    const on = button.classList.toggle('is-on');
+    button.setAttribute('aria-label', on ? 'Bật âm thanh' : 'Tắt âm thanh');
+    showToast(on ? 'Âm thanh đã bật' : 'Âm thanh đã tắt');
+    if (!backdrop.classList.contains('is-hidden') && dialog.querySelector('#menuSound')) openMenu();
+    else if (!backdrop.classList.contains('is-hidden') && dialog.querySelector('#pauseSound')) openPause();
+  }
+  function newGame() {
+    openDialog(`${dialogHeader('KHỞI TẠO HÀNH TRÌNH', 'Ai sẽ bước qua cánh cửa?')}<p class="dialog-copy">Đặt tên cho nhân vật của bạn. Tiến trình khởi đầu sẽ được ghi vào ô lưu đầu tiên đang trống.</p><label class="name-label" for="playerName">TÊN NHÂN VẬT</label><input class="name-input" id="playerName" maxlength="24" placeholder="Tên của bạn" value="${esc(localStorage.getItem('soul-player-name') || '')}"><div class="dialog-actions"><button class="dialog-button" data-close>Để sau</button><button class="dialog-button primary" id="beginJourney">Bắt đầu</button></div>`);
+    dialog.querySelector('#beginJourney').addEventListener('click', () => {
+      const name = dialog.querySelector('#playerName').value.trim() || 'Lữ khách';
+      localStorage.setItem('soul-player-name', name);
+      const emptySlot = Array.from({length:34}, (_, i) => i + 1).find(slot => !saves[slot]) || 1;
+      saves[emptySlot] = {name, chapter:'Màn hình bắt đầu', date:nowString(), updated:Date.now()};
+      persistSaves(); closeDialog();
+      showToast(`Đã tạo hành trình cho ${name} · Ô lưu ${String(emptySlot).padStart(2, '0')}`);
+      window.setTimeout(() => openGuide(), 500);
+    });
+  }
+  function continueGame() {
+    const latest = Object.values(saves).sort((a,b) => b.updated - a.updated)[0];
+    if (!latest) { showToast('Chưa có tiến trình · Hãy bắt đầu hành trình'); return; }
+    closeDialog(); showToast(`Tiếp tục: ${latest.chapter} · ${latest.name || 'Lữ khách'}`);
+  }
+  function replayChapter() {
+    const latestEntry = Object.entries(saves).sort((a,b) => b[1].updated - a[1].updated)[0];
+    if (!latestEntry) { showToast('Chưa có chương để chơi lại'); return; }
+    const [slot, record] = latestEntry;
+    openDialog(`${dialogHeader('XÁC NHẬN', 'Chơi lại chương?')}<p class="dialog-copy">Tiến trình gần nhất của <em>${esc(record.name)}</em> sẽ được đưa về đầu chương. Thao tác này cập nhật ô lưu ${String(slot).padStart(2, '0')}.</p><div class="dialog-actions"><button class="dialog-button" data-close>Hủy</button><button class="dialog-button primary" id="confirmReplay">Chơi lại</button></div>`);
+    dialog.querySelector('#confirmReplay').addEventListener('click', () => {
+      saves[slot] = {...record, chapter:'Màn hình bắt đầu', date:nowString(), updated:Date.now()};
+      persistSaves(); closeDialog(); showToast('Đã tải lại từ đầu chương');
+    });
+  }
+  $('#enterButton').addEventListener('click', () => {
+    splash.classList.add('leaving');
+    window.setTimeout(() => { splash.classList.add('is-hidden'); titleScreen.classList.remove('is-hidden'); }, 650);
+  });
+  $('#newGameButton').addEventListener('click', newGame);
+  $('#continueButton').addEventListener('click', continueGame);
+  $('#loadButton').addEventListener('click', () => openSaves('load'));
+  $('#chaptersButton').addEventListener('click', openChapters);
+  $('#hamburgerButton').addEventListener('click', openMenu);
+  $('#pauseButton').addEventListener('click', openPause);
+  $('#soundButton').addEventListener('click', toggleSound);
+  $('#curtainToggle').addEventListener('click', () => {
+    const isOpen = $('#curtainToggle').getAttribute('aria-expanded') === 'true';
+    $('#curtainToggle').setAttribute('aria-expanded', String(!isOpen));
+    $('#curtainPanel').classList.toggle('open', !isOpen);
+    $('#curtainPanel').setAttribute('aria-hidden', String(isOpen));
+  });
+  $('#closeCurtain').addEventListener('click', () => {
+    $('#curtainToggle').setAttribute('aria-expanded', 'false');
+    $('#curtainPanel').classList.remove('open');
+    $('#curtainPanel').setAttribute('aria-hidden', 'true');
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !backdrop.classList.contains('is-hidden')) closeDialog();
+    if (event.key === 'Escape' && $('#curtainToggle').getAttribute('aria-expanded') === 'true') $('#closeCurtain').click();
+  });
+  if (prefs.brightness !== 100) shell.style.filter = `brightness(${prefs.brightness}%)`;
+  updateContinue();
+})();
