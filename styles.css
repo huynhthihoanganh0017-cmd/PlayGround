@@ -200,9 +200,9 @@
 .story-dialogue p{margin:0;font:600 clamp(19px,2.5vw,29px)/1.38 var(--serif);letter-spacing:.3px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .story-next{display:block;margin-top:10px;color:#d9cfae;font:600 9px var(--sans);letter-spacing:2.2px;text-transform:uppercase;opacity:.8}
 .story-dialogue.is-visible .story-next{animation:promptPulse 1.9s ease-in-out infinite}
-.story-seal{position:relative;flex:none;width:106px;height:106px;display:grid;place-items:center;border:4px solid #d23a31;border-radius:50%;color:#c92f28;background:radial-gradient(circle,rgba(210,58,49,.1),rgba(210,58,49,.03) 68%,transparent 72%);box-shadow:0 0 0 1px rgba(210,58,49,.18),inset 0 0 12px rgba(210,58,49,.12);transform:rotate(-9deg);opacity:.94;text-align:center}
-.story-seal:before{content:"";position:absolute;inset:7px;border:2px solid #d23a31;border-radius:50%}
-.story-seal span{position:relative;padding:0 8px;font:700 11.5px/1.15 var(--sans);letter-spacing:.2px;white-space:nowrap;text-shadow:0 0 1px rgba(201,47,40,.5)}
+.story-seal{position:relative;flex:none;width:108px;height:108px;display:grid;place-items:center;border:4px solid #e8483c;border-radius:50%;color:#f25a4d;background:radial-gradient(circle,rgba(232,72,60,.14),rgba(232,72,60,.04) 68%,transparent 72%);box-shadow:0 0 0 1px rgba(232,72,60,.25),inset 0 0 14px rgba(232,72,60,.16);transform:rotate(-9deg);opacity:.94;text-align:center}
+.story-seal:before{content:"";position:absolute;inset:7px;border:2px solid #e8483c;border-radius:50%}
+.story-seal span{position:relative;padding:0 7px;font:800 12px/1.15 var(--sans);letter-spacing:.1px;white-space:nowrap;color:#ff6a5c;text-shadow:0 0 8px rgba(232,72,60,.45)}
 .story-dialogue.is-visible .story-seal{animation:sealStamp .75s cubic-bezier(.2,1.2,.3,1) both}
 
 /* ---------- 3D living-room cutscene ---------- */
@@ -210,7 +210,7 @@
 .room-canvas-wrap{position:absolute;inset:0}
 .room-canvas-wrap canvas{display:block;width:100%;height:100%}
 .room-vignette{position:absolute;inset:0;z-index:10;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(14,9,7,.48) 100%)}
-.room-screen.is-fallback .room-canvas-wrap{background:radial-gradient(ellipse at 50% 35%,#c99b6d 0%,#8a5d3c 40%,#3d2618 100%)}
+.room-screen.is-fallback .room-canvas-wrap{background:linear-gradient(180deg,#f4f1ea 0%,#e8e4dc 55%,#8a5c3a 56%,#6c452b 100%)}
 .room-bar{position:absolute;left:0;right:0;height:7.5vh;background:#050506;z-index:15;pointer-events:none;transition:transform .7s cubic-bezier(.3,.8,.2,1)}
 .room-bar-top{top:0;transform:translateY(-102%)}
 .room-bar-bottom{bottom:0;transform:translateY(102%)}
