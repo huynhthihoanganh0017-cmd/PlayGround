@@ -206,11 +206,13 @@
 .story-dialogue.is-visible .story-seal{animation:sealStamp .75s cubic-bezier(.2,1.2,.3,1) both}
 
 /* ---------- 3D living-room cutscene ---------- */
-.room-screen{position:absolute;inset:0;z-index:40;overflow:hidden;background:#221712;animation:streetReveal .8s ease both}
-.room-canvas-wrap{position:absolute;inset:0}
-.room-canvas-wrap canvas{display:block;width:100%;height:100%}
-.room-vignette{position:absolute;inset:0;z-index:10;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(14,9,7,.48) 100%)}
-.room-screen.is-fallback .room-canvas-wrap{background:linear-gradient(180deg,#f4f1ea 0%,#e8e4dc 55%,#8a5c3a 56%,#6c452b 100%)}
+.room-screen{position:absolute;inset:0;z-index:40;overflow:hidden;background:#f7f5f1;animation:streetReveal .8s ease both}
+.room-image-wrap{position:absolute;inset:0;display:flex;justify-content:center;overflow:hidden;background:#f7f5f1}
+.room-image{display:block;height:100%;width:auto;max-width:none;object-fit:contain;user-select:none;pointer-events:none;animation:roomImageIn 1s ease both}
+.room-vignette{position:absolute;inset:0;z-index:10;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(40,32,24,.22) 100%)}
+@media (max-aspect-ratio:3/4){
+  .room-image{width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+}
 .room-bar{position:absolute;left:0;right:0;height:7.5vh;background:#050506;z-index:15;pointer-events:none;transition:transform .7s cubic-bezier(.3,.8,.2,1)}
 .room-bar-top{top:0;transform:translateY(-102%)}
 .room-bar-bottom{bottom:0;transform:translateY(102%)}
@@ -248,6 +250,7 @@
 .note-dialogue{width:min(720px,90vw);bottom:4%}
 .note-screen .story-dialogue .story-seal{display:none}
 
+@keyframes roomImageIn{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:scale(1)}}
 @keyframes sealStamp{0%{opacity:0;transform:scale(1.9) rotate(-22deg)}60%{opacity:1;transform:scale(.93) rotate(-7deg)}100%{opacity:.94;transform:scale(1) rotate(-9deg)}}
 @keyframes noteRise{from{opacity:0;transform:translate(-50%,-46%) rotate(1.2deg) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) rotate(-1.1deg) scale(1)}}
 
