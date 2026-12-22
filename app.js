@@ -453,6 +453,20 @@
   let departureReady = false;
   let departureTimers = [];
   let noteTimers = [];
+  const homeRoomScreen = $('#homeRoomScreen');
+  const gameTitleScreen = $('#gameTitleScreen');
+  const taxiRaceScreen = $('#taxiRaceScreen');
+  const taxiDialogueScreen = $('#taxiDialogueScreen');
+  const raceWorld = $('#raceWorld');
+  const raceClock = $('#raceClock');
+  const mapPlayer = $('#mapPlayer');
+  const raceMap = $('#raceMap');
+  let raceFrame = 0;
+  let raceRemaining = 128;
+  let raceActive = false;
+  let racePlayer = {x: 12, y: 78};
+  let raceKeys = new Set();
+  let racePointerActive = false;
 
   function clearRoomTimers() {
     if (skipInterval) { window.clearInterval(skipInterval); skipInterval = null; }
@@ -579,6 +593,113 @@
     noteTimers.push(window.setTimeout(() => noteDialogue.classList.add('is-visible'), 650));
   }
 
+  function openHomeRoomScene() {
+    homeLetterScreen.classList.add('is-hidden');
+    noteDialogue.classList.remove('is-visible');
+    homeRoomScreen.classList.remove('is-hidden');
+    setGameplayHud(false);
+    currentChapter = 'Phòng của bạn';
+  }
+
+  function openGameTitleScene() {
+    homeRoomScreen.classList.add('is-hidden');
+    gameTitleScreen.classList.remove('is-hidden');
+  }
+
+  function startTaxiRace() {
+    gameTitleScreen.classList.add('is-hidden');
+    taxiRaceScreen.classList.remove('is-hidden');
+    setGameplayHud(false);
+    currentChapter = 'Chạy đến cửa nhà';
+    raceRemaining = 128;
+    racePlayer = {x: 12, y: 78};
+    raceKeys.clear();
+    raceActive = true;
+    raceMap.classList.remove('is-expanded');
+    updateRaceHud();
+    resizeRaceWorld();
+    raceFrame = window.requestAnimationFrame(updateTaxiRace);
+  }
+
+  function resizeRaceWorld() {
+    const rect = raceWorld.getBoundingRect ? raceWorld.getBoundingClientRect() : raceWorld.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    raceWorld.width = Math.round(rect.width * dpr);
+    raceWorld.height = Math.round(rect.height * dpr);
+  }
+
+  function drawRaceWorld() {
+    const ctx = raceWorld.getContext('2d');
+    const w = raceWorld.width;
+    const h = raceWorld.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#15191d'; ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(175,194,198,.12)'; ctx.lineWidth = 2;
+    const pad = Math.min(w,h) * .08;
+    ctx.strokeRect(pad,pad,w-pad*2,h-pad*2);
+    ctx.fillStyle = '#22282d';
+    ctx.fillRect(w*.58,h*.08,w*.34,h*.28);
+    ctx.fillStyle = '#171b20'; ctx.fillRect(w*.61,h*.11,w*.28,h*.22);
+    ctx.fillStyle = '#3a2924'; ctx.fillRect(w*.06,h*.48,w*.42,h*.12);
+    ctx.fillStyle = '#6f4f3d'; ctx.fillRect(w*.07,h*.49,w*.40,h*.09);
+    ctx.fillStyle = '#242a2f'; ctx.fillRect(w*.61,h*.58,w*.29,h*.25);
+    ctx.fillStyle = '#8a7560'; ctx.fillRect(w*.64,h*.61,w*.23,h*.05);
+    ctx.strokeStyle = '#bd9a67'; ctx.lineWidth = 3;
+    ctx.strokeRect(w*.64,h*.61,w*.23,h*.05);
+    ctx.fillStyle = '#101317'; ctx.fillRect(w*.03,h*.03,w*.12,h*.38);
+    ctx.strokeStyle = 'rgba(235,205,128,.35)'; ctx.strokeRect(w*.82,h*.08,w*.11,h*.08);
+    ctx.shadowColor = 'rgba(235,205,128,.7)'; ctx.shadowBlur = 18;
+    ctx.fillStyle = '#efcf86'; ctx.fillRect(w*.84,h*.115,w*.07,h*.025);
+    ctx.restore();
+    const px = pad + racePlayer.x/100*(w-pad*2);
+    const py = pad + racePlayer.y/100*(h-pad*2);
+    ctx.save(); ctx.translate(px,py);
+    ctx.shadowColor='#ef3340'; ctx.shadowBlur=18;
+    ctx.fillStyle='#ef3340'; ctx.beginPath(); ctx.arc(0,0,7,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function updateRaceHud() {
+    const minutes = Math.floor(raceRemaining/60);
+    const seconds = Math.ceil(raceRemaining%60);
+    raceClock.textContent = `${minutes}:${String(seconds).padStart(2,'0')}`;
+    mapPlayer.style.left = `${racePlayer.x}%`;
+    mapPlayer.style.top = `${racePlayer.y}%`;
+  }
+
+  function finishTaxiRace(success) {
+    if (!raceActive) return;
+    raceActive = false;
+    window.cancelAnimationFrame(raceFrame);
+    taxiRaceScreen.classList.add('is-hidden');
+    taxiDialogueScreen.classList.remove('is-hidden');
+    const text = taxiDialogueScreen.querySelector('.story-dialogue p');
+    text.textContent = success ? 'Ngồi vững - tài xế taxi.' : 'Xe đã rời đi. Mau ra cửa lần sau.';
+  }
+
+  function updateTaxiRace(now) {
+    if (!raceActive) return;
+    if (!updateTaxiRace.last) updateTaxiRace.last = now;
+    const dt = Math.min((now-updateTaxiRace.last)/1000, .05);
+    updateTaxiRace.last = now;
+    raceRemaining -= dt;
+    let dx = 0, dy = 0;
+    if (raceKeys.has('arrowleft') || raceKeys.has('a')) dx -= 1;
+    if (raceKeys.has('arrowright') || raceKeys.has('d')) dx += 1;
+    if (raceKeys.has('arrowup') || raceKeys.has('w')) dy -= 1;
+    if (raceKeys.has('arrowdown') || raceKeys.has('s')) dy += 1;
+    if (dx || dy) {
+      const len = Math.hypot(dx,dy); dx/=len; dy/=len;
+      racePlayer.x = Math.max(4,Math.min(96,racePlayer.x+dx*18*dt));
+      racePlayer.y = Math.max(4,Math.min(96,racePlayer.y+dy*18*dt));
+    }
+    updateRaceHud(); drawRaceWorld();
+    if (racePlayer.x > 78 && racePlayer.y < 22) { finishTaxiRace(true); return; }
+    if (raceRemaining <= 0) { raceRemaining=0; updateRaceHud(); finishTaxiRace(false); return; }
+    raceFrame = window.requestAnimationFrame(updateTaxiRace);
+  }
+
   function resetStoryScenes() {
     clearPhoneTimers();
     phoneRun++;
@@ -608,6 +729,13 @@
     clearNoteTimers();
     noteDialogue.classList.remove('is-visible');
     homeLetterScreen.classList.add('is-hidden');
+    homeRoomScreen.classList.add('is-hidden');
+    gameTitleScreen.classList.add('is-hidden');
+    taxiRaceScreen.classList.add('is-hidden');
+    taxiDialogueScreen.classList.add('is-hidden');
+    raceActive=false;
+    raceKeys.clear();
+    if (raceFrame) window.cancelAnimationFrame(raceFrame);
   }
 
   function newGame() {
@@ -699,6 +827,39 @@
       advanceDepartureScreen();
     }
   });
+  homeLetterScreen.addEventListener('click', openHomeRoomScene);
+  homeRoomScreen.addEventListener('click', openGameTitleScene);
+  homeRoomScreen.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openGameTitleScene(); }
+  });
+  gameTitleScreen.addEventListener('click', startTaxiRace);
+  gameTitleScreen.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); startTaxiRace(); }
+  });
+  taxiDialogueScreen.addEventListener('click', () => taxiDialogueScreen.classList.add('is-hidden'));
+  raceMap.addEventListener('click', event => { event.stopPropagation(); raceMap.classList.toggle('is-expanded'); });
+  window.addEventListener('keydown', event => {
+    const key=event.key.toLowerCase();
+    if (['arrowleft','arrowright','arrowup','arrowdown','w','a','s','d'].includes(key)) { raceKeys.add(key); if (raceActive) event.preventDefault(); }
+  });
+  window.addEventListener('keyup', event => raceKeys.delete(event.key.toLowerCase()));
+  taxiRaceScreen.addEventListener('pointerdown', event => {
+    if (!raceActive) return;
+    racePointerActive=true;
+    moveRaceToPointer(event);
+  });
+  taxiRaceScreen.addEventListener('pointermove', event => { if (racePointerActive) moveRaceToPointer(event); });
+  window.addEventListener('pointerup', () => { racePointerActive=false; });
+  function moveRaceToPointer(event) {
+    if (event.target.closest('#raceMap')) return;
+    const rect=taxiRaceScreen.getBoundingClientRect();
+    const pad=Math.min(rect.width,rect.height)*.08;
+    racePlayer.x=Math.max(4,Math.min(96,(event.clientX-pad)/(rect.width-pad*2)*100));
+    racePlayer.y=Math.max(4,Math.min(96,(event.clientY-pad)/(rect.height-pad*2)*100));
+  }
+  window.addEventListener('resize', () => { if (raceActive) resizeRaceWorld(); });
+  const homeRoomImage = homeRoomScreen.querySelector('.home-room-image');
+  homeRoomImage.addEventListener('error', () => homeRoomImage.style.display='none');
 
   $('#newGameButton').addEventListener('click', newGame);
   $('#continueButton').addEventListener('click', continueGame);
