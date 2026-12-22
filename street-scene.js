@@ -984,7 +984,10 @@ import * as THREE from './vendor/three.module.min.js';
     // second blink, then the dialogue floats up
     schedule(() => lids.classList.add('is-closed'), 1900);
     schedule(() => lids.classList.remove('is-closed'), 2170);
-    schedule(() => dialogue.classList.add('is-visible'), 2460);
+    schedule(() => {
+      dialogue.classList.add('is-visible');
+      streetScreen.classList.add('is-ready');
+    }, 2460);
     schedule(() => window.dispatchEvent(new Event('gameplay-start')), 2600);
 
     window.cancelAnimationFrame(rafId);
@@ -998,6 +1001,7 @@ import * as THREE from './vendor/three.module.min.js';
     if (taxi) taxi.visible = false;
     lids.classList.remove('is-closed');
     dialogue.classList.remove('is-visible');
+    streetScreen.classList.remove('is-ready');
     window.dispatchEvent(new Event('gameplay-end'));
   }
 

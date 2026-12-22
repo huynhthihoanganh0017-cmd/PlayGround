@@ -13,6 +13,11 @@
   let saves = readJSON(SAVE_KEY, {});
   let toastTimer;
   let pauseWasOpen = false;
+  let currentChapter = 'Màn hình bắt đầu';
+
+  function getPlayerName() {
+    return (localStorage.getItem('soul-player-name') || '').trim() || 'Lữ khách';
+  }
 
   function readJSON(key, fallback) {
     try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
@@ -63,8 +68,7 @@
     dialog.querySelectorAll('.save-slot').forEach(button => button.addEventListener('click', () => {
       const slot = Number(button.dataset.slot);
       if (button.dataset.mode === 'save') {
-        const existing = saves[slot];
-        saves[slot] = {name: existing?.name || 'Lữ khách', chapter: existing?.chapter || 'Màn hình bắt đầu', date: nowString(), updated: Date.now()};
+        saves[slot] = {name: getPlayerName(), chapter: currentChapter, date: nowString(), updated: Date.now()};
         persistSaves();
         showToast(`Đã lưu vào ô ${String(slot).padStart(2, '0')}`);
         openSaves('save');
@@ -168,11 +172,13 @@
     closeDialog();
     letterRun++;
     letterReady = false;
+    currentChapter = 'Màn hình bắt đầu';
     $('#gameLoading').classList.add('is-hidden');
     letterScreen.classList.add('is-hidden');
     streetScreen.classList.add('is-hidden');
     setGameplayHud(false);
     if (window.stopStreetScene) window.stopStreetScene();
+    resetStoryScenes();
     titleScreen.classList.remove('is-hidden');
     updateContinue();
     showToast('Đã trở về màn hình bắt đầu');
@@ -181,11 +187,13 @@
     closeDialog();
     letterRun++;
     letterReady = false;
+    currentChapter = 'Ngày 13 tháng 06';
     $('#gameLoading').classList.add('is-hidden');
     titleScreen.classList.add('is-hidden');
     streetScreen.classList.add('is-hidden');
     setGameplayHud(false);
     if (window.stopStreetScene) window.stopStreetScene();
+    resetStoryScenes();
     letterScreen.classList.remove('is-hidden');
     startLetterSequence();
     showToast('Đã chơi lại chương');
@@ -250,6 +258,7 @@
     letterScreen.classList.add('is-hidden');
     setGameplayHud(false);
     streetScreen.classList.remove('is-hidden');
+    currentChapter = 'Trước cửa nhà';
     if (window.startStreetScene) window.startStreetScene();
     else window.addEventListener('street-scene-ready', () => window.startStreetScene(), {once:true});
   }
@@ -258,6 +267,161 @@
     if (letterScreen.classList.contains('is-hidden')) return;
     if (!letterReady) { finishLetterTyping(); return; }
     openStreetScene();
+  }
+
+  /* ---------- Phone chat + last will ---------- */
+  const phoneScreen = $('#phoneScreen');
+  const phoneChat = $('#phoneChat');
+  const willScreen = $('#willScreen');
+  const willScroll = $('#willScroll');
+  const willHeirBlock = $('#willHeirBlock');
+  const willScrollHint = $('#willScrollHint');
+  let phoneTimers = [];
+  let phoneRun = 0;
+  let phoneReady = false;
+
+  function clearPhoneTimers() {
+    phoneTimers.forEach(id => window.clearTimeout(id));
+    phoneTimers = [];
+  }
+
+  function phoneLawyerRow() {
+    return `<div class="chat-row them">
+      <span class="chat-avatar" aria-hidden="true">TĐ</span>
+      <div class="chat-content">
+        <span class="chat-sender">Luật sư</span>
+        <div class="chat-bubble">Tôi gửi cho cậu bản di chúc, xem rồi xác nhận nhé.<div class="chat-file"><span class="chat-file-icon" aria-hidden="true">PDF</span><span class="chat-file-info"><b>Ban_di_chuc.pdf</b><small>1 trang · 248 KB</small></span></div></div>
+      </div>
+    </div>`;
+  }
+
+  function phonePlayerRow() {
+    const name = getPlayerName();
+    const initial = name.trim().charAt(0).toUpperCase() || 'B';
+    return `<div class="chat-row me">
+      <span class="chat-avatar" aria-hidden="true">${esc(initial)}</span>
+      <div class="chat-content">
+        <span class="chat-sender">${esc(name)}</span>
+        <div class="chat-bubble">Được.</div>
+      </div>
+    </div>`;
+  }
+
+  function phoneTypingRow() {
+    return `<div class="chat-row them typing-row">
+      <span class="chat-avatar" aria-hidden="true">TĐ</span>
+      <div class="chat-content">
+        <span class="chat-sender">Luật sư</span>
+        <div class="chat-bubble chat-typing"><i></i><i></i><i></i></div>
+      </div>
+    </div>`;
+  }
+
+  function scrollPhoneChat() {
+    phoneChat.scrollTop = phoneChat.scrollHeight;
+  }
+
+  function startPhoneSequence() {
+    const run = ++phoneRun;
+    phoneReady = false;
+    clearPhoneTimers();
+    phoneScreen.classList.remove('is-ready');
+    phoneChat.innerHTML = '<div class="chat-day">Hôm nay</div>';
+
+    const later = (fn, ms) => phoneTimers.push(window.setTimeout(() => { if (run === phoneRun) fn(); }, ms));
+
+    later(() => {
+      phoneChat.insertAdjacentHTML('beforeend', phoneTypingRow());
+      scrollPhoneChat();
+    }, 420);
+
+    later(() => {
+      phoneChat.querySelector('.typing-row')?.remove();
+      phoneChat.insertAdjacentHTML('beforeend', phoneLawyerRow());
+      scrollPhoneChat();
+    }, 1250);
+
+    later(() => {
+      phoneChat.insertAdjacentHTML('beforeend', phoneTypingRow());
+      scrollPhoneChat();
+    }, 2050);
+
+    later(() => {
+      phoneChat.querySelector('.typing-row')?.remove();
+      phoneChat.insertAdjacentHTML('beforeend', phonePlayerRow());
+      scrollPhoneChat();
+    }, 2800);
+
+    later(() => {
+      phoneReady = true;
+      phoneScreen.classList.add('is-ready');
+    }, 3300);
+  }
+
+  function finishPhoneSequence() {
+    clearPhoneTimers();
+    phoneRun++;
+    phoneChat.innerHTML = `<div class="chat-day">Hôm nay</div>${phoneLawyerRow()}${phonePlayerRow()}`;
+    scrollPhoneChat();
+    phoneReady = true;
+    phoneScreen.classList.add('is-ready');
+  }
+
+  function openPhoneScene() {
+    if (streetScreen.classList.contains('is-hidden')) return;
+    if (window.stopStreetScene) window.stopStreetScene();
+    streetScreen.classList.add('is-hidden');
+    phoneScreen.classList.remove('is-hidden');
+    setGameplayHud(true);
+    currentChapter = 'Tin nhắn của luật sư';
+    startPhoneSequence();
+  }
+
+  function advancePhoneScene() {
+    if (phoneScreen.classList.contains('is-hidden')) return;
+    if (!phoneReady) { finishPhoneSequence(); return; }
+    openWillScene();
+  }
+
+  function updateWillScrollState() {
+    if (willScreen.classList.contains('is-hidden')) return;
+    const scrollRect = willScroll.getBoundingClientRect();
+    const heirRect = willHeirBlock.getBoundingClientRect();
+    const signaturesVisible = heirRect.top < scrollRect.bottom - 90;
+    willScrollHint.classList.toggle('is-hidden', signaturesVisible);
+    if (heirRect.top < scrollRect.bottom - 24) willHeirBlock.classList.add('is-signed');
+  }
+
+  function openWillScene() {
+    if (phoneScreen.classList.contains('is-hidden')) return;
+    clearPhoneTimers();
+    phoneRun++;
+    phoneReady = false;
+    phoneScreen.classList.add('is-hidden');
+    phoneScreen.classList.remove('is-ready');
+
+    const name = getPlayerName();
+    $('#willHeirNameInline').textContent = name;
+    $('#willHeirName').textContent = name;
+    $('#willHeirSign').textContent = name;
+    willHeirBlock.classList.remove('is-signed');
+    willScreen.classList.remove('is-hidden');
+    setGameplayHud(true);
+    currentChapter = 'Bản di chúc';
+    willScroll.scrollTop = 0;
+    willScrollHint.classList.remove('is-hidden');
+    window.requestAnimationFrame(updateWillScrollState);
+  }
+
+  function resetStoryScenes() {
+    clearPhoneTimers();
+    phoneRun++;
+    phoneReady = false;
+    phoneScreen.classList.add('is-hidden');
+    phoneScreen.classList.remove('is-ready');
+    willScreen.classList.add('is-hidden');
+    willHeirBlock.classList.remove('is-signed');
+    streetScreen.classList.remove('is-ready');
   }
 
   function newGame() {
@@ -271,11 +435,14 @@
       showToast(`Đã tạo hành trình cho ${name} · Ô lưu ${String(emptySlot).padStart(2, '0')}`);
       titleScreen.classList.add('is-hidden');
       setGameplayHud(false);
+      resetStoryScenes();
+      currentChapter = 'Màn hình bắt đầu';
       $('#gameLoading').classList.remove('is-hidden');
 
       window.setTimeout(() => {
         $('#gameLoading').classList.add('is-hidden');
         letterScreen.classList.remove('is-hidden');
+        currentChapter = 'Ngày 13 tháng 06';
         startLetterSequence();
       }, 3200);
     });
@@ -307,6 +474,24 @@
       advanceLetterScreen();
     }
   });
+  streetScreen.addEventListener('click', () => {
+    if (streetScreen.classList.contains('is-hidden') || !streetScreen.classList.contains('is-ready')) return;
+    openPhoneScene();
+  });
+  phoneScreen.addEventListener('click', advancePhoneScene);
+  phoneScreen.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      advancePhoneScene();
+    }
+  });
+  willScroll.addEventListener('scroll', updateWillScrollState, {passive: true});
+  $('#willScrollButton').addEventListener('click', () => {
+    const scrollRect = willScroll.getBoundingClientRect();
+    const delta = willHeirBlock.getBoundingClientRect().top - scrollRect.top - 90;
+    willScroll.scrollTo({top: willScroll.scrollTop + delta, behavior: 'smooth'});
+  });
+  window.addEventListener('resize', updateWillScrollState);
 
   $('#newGameButton').addEventListener('click', newGame);
   $('#continueButton').addEventListener('click', continueGame);
