@@ -8,7 +8,7 @@
   <title>The Soul Of Karma — Cánh Cổng Linh Hồn</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Dancing+Script:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -125,6 +125,71 @@
       <div class="street-dialogue" id="streetDialogue">
         <span>Bạn</span>
         <p id="streetDialogueText">Tới rồi.</p>
+        <small class="street-next" id="streetNext">Nhấp để tiếp tục ▸</small>
+      </div>
+    </section>
+
+    <section class="phone-screen is-hidden" id="phoneScreen" role="button" tabindex="0" aria-label="Tin nhắn với luật sư">
+      <div class="phone-room" aria-hidden="true"></div>
+      <div class="phone-stage">
+        <div class="phone-device">
+          <div class="phone-island" aria-hidden="true"></div>
+          <div class="phone-statusbar" aria-hidden="true"><span>09:41</span><span class="phone-status-icons">▂▄▆ 5G ▰</span></div>
+          <div class="phone-header">
+            <span class="phone-back" aria-hidden="true">‹</span>
+            <span class="phone-avatar" aria-hidden="true">TĐ</span>
+            <span class="phone-contact"><strong>Luật sư Trần Đức Trung</strong><small>Đang hoạt động</small></span>
+            <span class="phone-more" aria-hidden="true">⋮</span>
+          </div>
+          <div class="phone-chat" id="phoneChat" aria-live="polite"></div>
+          <div class="phone-composer" aria-hidden="true">
+            <span class="phone-plus">＋</span>
+            <span class="phone-input">Tin nhắn…</span>
+            <span class="phone-mic">◉</span>
+          </div>
+          <div class="phone-homebar" aria-hidden="true"></div>
+        </div>
+      </div>
+      <p class="scene-prompt" id="phonePrompt">Nhấp để tiếp tục</p>
+    </section>
+
+    <section class="will-screen is-hidden" id="willScreen" aria-label="Bản di chúc">
+      <div class="will-desk" aria-hidden="true"></div>
+      <div class="will-scroll" id="willScroll" tabindex="0" aria-label="Nội dung bản di chúc">
+        <article class="will-paper">
+          <header class="will-header">
+            <p class="will-nation">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+            <p class="will-motto">Độc lập – Tự do – Hạnh phúc</p>
+            <span class="will-header-rule" aria-hidden="true"></span>
+          </header>
+          <h2 class="will-title">DI CHÚC</h2>
+          <div class="will-body">
+            <p>Tôi tên là <strong>Nguyễn Minh Thanh</strong>, để lại <strong>500 triệu đồng</strong> thừa kế và <strong>một tiệm cà phê</strong> chuyển đứng tên cháu tôi là <strong class="will-heir-name" id="willHeirNameInline">Lữ khách</strong>.</p>
+            <p class="will-note">Bản di chúc được lập tại nhà riêng, ngày 13 tháng 06, trước sự chứng kiến của luật sư Trần Đức Trung.</p>
+            <p class="will-closing">Tôi đã đọc lại bản di chúc này, hiểu rõ nội dung và tự nguyện ký tên dưới đây.</p>
+            <p class="will-date">Ngày 13 tháng 06</p>
+          </div>
+          <div class="will-signatures" id="willSignatures">
+            <div class="sign-block">
+              <p class="sign-role">Người viết di chúc</p>
+              <p class="sign-script" aria-label="Chữ ký Nguyễn Minh Thanh">Nguyễn Minh Thanh</p>
+              <p class="sign-name">Nguyễn Minh Thanh</p>
+            </div>
+            <div class="sign-block">
+              <p class="sign-role">Người làm chứng</p>
+              <p class="sign-script" aria-label="Chữ ký Trần Đức Trung">Trần Đức Trung</p>
+              <p class="sign-name">Luật sư: Trần Đức Trung</p>
+            </div>
+            <div class="sign-block heir" id="willHeirBlock">
+              <p class="sign-role">Người thừa kế</p>
+              <p class="sign-script" id="willHeirSign" aria-label="Chữ ký người thừa kế">Lữ khách</p>
+              <p class="sign-name" id="willHeirName">Lữ khách</p>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="will-scroll-hint" id="willScrollHint">
+        <button class="will-scroll-button" id="willScrollButton" type="button">Cuộn xuống phần ký tên <span aria-hidden="true">↓</span></button>
       </div>
     </section>
 
