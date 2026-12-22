@@ -194,7 +194,9 @@
     </section>
 
     <section class="room-screen is-hidden" id="roomScreen" aria-label="Phòng khách – Luật sư Trung">
-      <div class="room-canvas-wrap" id="roomCanvasWrap"></div>
+      <div class="room-image-wrap">
+        <img class="room-image" id="roomImage" src="assets/lawyer-cutscene.jpg" alt="Luật sư Trung ngồi trên sofa trước bàn trà" draggable="false">
+      </div>
       <div class="room-vignette" aria-hidden="true"></div>
       <div class="room-bar room-bar-top" aria-hidden="true"></div>
       <div class="room-bar room-bar-bottom" aria-hidden="true"></div>
@@ -243,7 +245,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
   <script type="module" src="street-scene.js"></script>
-  <script type="module" src="room-scene.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
