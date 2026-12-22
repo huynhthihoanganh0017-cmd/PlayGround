@@ -128,6 +128,19 @@
       </div>
     </section>
 
+    <div class="game-hud is-hidden" id="gameHud" aria-label="Điều khiển trò chơi">
+      <button class="hud-button" id="hudMenuButton" aria-label="Mở menu tổng hợp" title="Menu">
+        <span class="hud-bar"></span><span class="hud-bar"></span><span class="hud-bar"></span>
+      </button>
+      <button class="hud-button sound-toggle" id="hudSoundButton" aria-label="Bật âm thanh" title="Âm thanh">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.6" fill="currentColor"/></svg>
+        <i class="slash"></i>
+      </button>
+      <button class="hud-button" id="hudPauseButton" aria-label="Tạm dừng" title="Tạm dừng">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/></svg>
+      </button>
+    </div>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
   <script type="module" src="street-scene.js"></script>

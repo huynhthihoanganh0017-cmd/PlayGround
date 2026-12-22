@@ -117,24 +117,25 @@
   }
   function openMenu() {
     openDialog(`${dialogHeader('MENU TRÒ CHƠI', 'Hành trình')}
-      <div class="menu-dialog-actions"><button class="save-slot" data-menu="continue"><span class="slot-top"><span>Tiếp tục</span><span>↗</span></span><span class="slot-meta">Mở tiến trình gần nhất</span></button>
-      <button class="save-slot" data-menu="replay"><span class="slot-top"><span>Chơi lại</span><span>↺</span></span><span class="slot-meta">Tải lại toàn bộ chương hiện tại</span></button>
-      <button class="save-slot" data-menu="title"><span class="slot-top"><span>Trở về màn hình bắt đầu</span><span>⌂</span></span><span class="slot-meta">Quay lại màn hình chính</span></button>
+      <div class="menu-dialog-actions"><button class="save-slot" data-menu="continue"><span class="slot-top"><span>Tiếp tục game</span><span>↗</span></span><span class="slot-meta">Quay lại hành trình hiện tại</span></button>
+      <button class="save-slot" data-menu="replay"><span class="slot-top"><span>Chơi lại chương</span><span>↺</span></span><span class="slot-meta">Bắt đầu lại chương hiện tại từ đầu</span></button>
+      <button class="save-slot" data-menu="save"><span class="slot-top"><span>Save game</span><span>▣</span></span><span class="slot-meta">34 ô lưu · tên chương và ngày giờ</span></button>
       <button class="save-slot" data-menu="settings"><span class="slot-top"><span>Cài đặt</span><span>⚙</span></span><span class="slot-meta">Âm thanh, ngôn ngữ, màn hình, FPS</span></button>
-      <button class="save-slot" data-menu="save"><span class="slot-top"><span>Save Game</span><span>▣</span></span><span class="slot-meta">34 ô lưu · ghi chú chương và ngày giờ</span></button>
-      <button class="save-slot" data-menu="chapters"><span class="slot-top"><span>Chọn chương</span><span>⌑</span></span><span class="slot-meta">Chưa mở khóa</span></button></div>
-      <div class="dialog-actions"><button class="dialog-button" id="menuSound">♫ ${$('#soundButton').classList.contains('is-on') ? 'Bật âm thanh' : 'Tắt âm thanh'}</button><button class="dialog-button" id="menuPause">Ⅱ Tạm dừng</button><button class="dialog-button primary" data-close>Đóng</button></div>`);
+      <button class="save-slot" data-menu="title"><span class="slot-top"><span>Trở về màn hình bắt đầu</span><span>⌂</span></span><span class="slot-meta">Rời hành trình và quay lại màn hình chính</span></button>
+      <button class="save-slot locked" data-menu="chapters"><span class="slot-top"><span>Chọn chương</span><span>🔒</span></span><span class="slot-meta">Đang khóa · Chưa mở khóa</span></button></div>
+      <div class="dialog-actions"><button class="dialog-button primary" data-close>Đóng</button></div>`);
     dialog.querySelectorAll('[data-menu]').forEach(button => button.addEventListener('click', () => {
       const action = button.dataset.menu;
       if (action === 'settings') openSettings();
       else if (action === 'save') openSaves('save');
       else if (action === 'chapters') openChapters();
-      else if (action === 'title') { closeDialog(); showToast('Bạn đang ở màn hình bắt đầu'); }
-      else if (action === 'continue') continueGame();
+      else if (action === 'title') returnToTitle();
+      else if (action === 'continue') {
+        if (!$('#gameHud').classList.contains('is-hidden')) { closeDialog(); showToast('Tiếp tục hành trình'); }
+        else continueGame();
+      }
       else if (action === 'replay') replayChapter();
     }));
-    dialog.querySelector('#menuSound').addEventListener('click', toggleSound);
-    dialog.querySelector('#menuPause').addEventListener('click', () => { closeDialog(); openPause(); });
   }
   function openChapters() {
     openDialog(`${dialogHeader('THƯ VIỆN CHƯƠNG', 'Chọn chương')}<div class="chapter-locked"><div class="lock-symbol">♙</div><p>Những cánh cửa vẫn đang khép kín.<br>Các chương sẽ được mở khóa khi câu chuyện được xây dựng.</p><span class="dialog-kicker">CHƯA MỞ KHÓA</span></div><div class="dialog-actions"><button class="dialog-button primary" data-close>Quay lại</button></div>`);
@@ -151,12 +152,43 @@
     dialog.querySelector('#pauseSave').addEventListener('click', () => openSaves('save'));
   }
   function toggleSound() {
-    const button = $('#soundButton');
-    const on = button.classList.toggle('is-on');
-    button.setAttribute('aria-label', on ? 'Bật âm thanh' : 'Tắt âm thanh');
+    const on = !$('#soundButton').classList.contains('is-on');
+    document.querySelectorAll('.sound-toggle').forEach(button => {
+      button.classList.toggle('is-on', on);
+      button.setAttribute('aria-label', on ? 'Tắt âm thanh' : 'Bật âm thanh');
+    });
     showToast(on ? 'Âm thanh đã bật' : 'Âm thanh đã tắt');
-    if (!backdrop.classList.contains('is-hidden') && dialog.querySelector('#menuSound')) openMenu();
-    else if (!backdrop.classList.contains('is-hidden') && dialog.querySelector('#pauseSound')) openPause();
+    if (!backdrop.classList.contains('is-hidden') && dialog.querySelector('#pauseSound')) openPause();
+  }
+  function setGameplayHud(visible) {
+    const hud = $('#gameHud');
+    if (hud) hud.classList.toggle('is-hidden', !visible);
+  }
+  function returnToTitle() {
+    closeDialog();
+    letterRun++;
+    letterReady = false;
+    $('#gameLoading').classList.add('is-hidden');
+    letterScreen.classList.add('is-hidden');
+    streetScreen.classList.add('is-hidden');
+    setGameplayHud(false);
+    if (window.stopStreetScene) window.stopStreetScene();
+    titleScreen.classList.remove('is-hidden');
+    updateContinue();
+    showToast('Đã trở về màn hình bắt đầu');
+  }
+  function restartChapter() {
+    closeDialog();
+    letterRun++;
+    letterReady = false;
+    $('#gameLoading').classList.add('is-hidden');
+    titleScreen.classList.add('is-hidden');
+    streetScreen.classList.add('is-hidden');
+    setGameplayHud(false);
+    if (window.stopStreetScene) window.stopStreetScene();
+    letterScreen.classList.remove('is-hidden');
+    startLetterSequence();
+    showToast('Đã chơi lại chương');
   }
   const LETTER_DATE = 'Ngày 13 tháng 06';
   const LETTER_LINE = 'Cuộc gọi từ luật sư của ông nội tôi.';
@@ -216,6 +248,7 @@
     if (letterScreen.classList.contains('is-hidden')) return;
     letterRun++;
     letterScreen.classList.add('is-hidden');
+    setGameplayHud(false);
     streetScreen.classList.remove('is-hidden');
     if (window.startStreetScene) window.startStreetScene();
     else window.addEventListener('street-scene-ready', () => window.startStreetScene(), {once:true});
@@ -237,6 +270,7 @@
       persistSaves(); closeDialog();
       showToast(`Đã tạo hành trình cho ${name} · Ô lưu ${String(emptySlot).padStart(2, '0')}`);
       titleScreen.classList.add('is-hidden');
+      setGameplayHud(false);
       $('#gameLoading').classList.remove('is-hidden');
 
       window.setTimeout(() => {
@@ -258,7 +292,8 @@
     openDialog(`${dialogHeader('XÁC NHẬN', 'Chơi lại chương?')}<p class="dialog-copy">Tiến trình gần nhất của <em>${esc(record.name)}</em> sẽ được đưa về đầu chương. Thao tác này cập nhật ô lưu ${String(slot).padStart(2, '0')}.</p><div class="dialog-actions"><button class="dialog-button" data-close>Hủy</button><button class="dialog-button primary" id="confirmReplay">Chơi lại</button></div>`);
     dialog.querySelector('#confirmReplay').addEventListener('click', () => {
       saves[slot] = {...record, chapter:'Màn hình bắt đầu', date:nowString(), updated:Date.now()};
-      persistSaves(); closeDialog(); showToast('Đã tải lại từ đầu chương');
+      persistSaves();
+      restartChapter();
     });
   }
   $('#enterButton').addEventListener('click', () => {
@@ -280,6 +315,13 @@
   $('#hamburgerButton').addEventListener('click', openMenu);
   $('#pauseButton').addEventListener('click', openPause);
   $('#soundButton').addEventListener('click', toggleSound);
+  $('#hudMenuButton').addEventListener('click', openMenu);
+  $('#hudPauseButton').addEventListener('click', openPause);
+  $('#hudSoundButton').addEventListener('click', toggleSound);
+  if ($('#soundButton').classList.contains('is-on')) $('#hudSoundButton').classList.add('is-on');
+  window.setGameplayHud = setGameplayHud;
+  window.addEventListener('gameplay-start', () => setGameplayHud(true));
+  window.addEventListener('gameplay-end', () => setGameplayHud(false));
   $('#curtainToggle').addEventListener('click', () => {
     const isOpen = $('#curtainToggle').getAttribute('aria-expanded') === 'true';
     $('#curtainToggle').setAttribute('aria-expanded', String(!isOpen));
