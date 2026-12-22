@@ -225,8 +225,51 @@
         <div class="story-dialogue-copy">
           <span class="story-speaker" id="noteSpeaker">Bạn</span>
           <p>Về quê ngay luôn à. Chuẩn bị liền thôi.</p>
+          <small class="story-next">Nhấp để tiếp tục ▸</small>
         </div>
       </div>
+    </section>
+
+    <section class="room-screen home-room-screen is-hidden" id="homeRoomScreen" role="button" tabindex="0" aria-label="Căn phòng sau khi ông nội mất">
+      <div class="room-image-wrap">
+        <img class="room-image" id="homeRoomImage" src="assets/lawyer-cutscene.jpg" alt="Căn phòng khách trống sau khi ông nội mất" draggable="false">
+      </div>
+      <div class="room-vignette" aria-hidden="true"></div>
+      <p class="scene-prompt home-room-prompt" id="homeRoomPrompt">Nhấp vào căn phòng để tiếp tục</p>
+    </section>
+
+    <section class="taxi-screen is-hidden" id="taxiScreen" role="button" tabindex="0" aria-label="Trong xe taxi">
+      <div class="taxi-cabin" aria-hidden="true">
+        <div class="taxi-windshield">
+          <span class="taxi-bokeh bokeh-a"></span>
+          <span class="taxi-bokeh bokeh-b"></span>
+          <span class="taxi-rain"></span>
+        </div>
+        <div class="taxi-mirror">
+          <span class="taxi-eye eye-left"></span>
+          <span class="taxi-eye eye-right"></span>
+        </div>
+        <div class="taxi-dashboard"></div>
+        <div class="taxi-roof"></div>
+      </div>
+      <div class="story-dialogue taxi-dialogue" id="taxiDialogue">
+        <div class="story-dialogue-copy">
+          <span class="story-speaker" id="taxiSpeaker">Bạn</span>
+          <p id="taxiLine">Có kẻ theo dõi tôi.</p>
+          <small class="story-next" id="taxiNext">Nhấp để tiếp tục ▸</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="departure-screen chase-brief is-hidden" id="chaseBriefScreen" role="button" tabindex="0" aria-label="Hướng dẫn">
+      <p class="departure-text chase-brief-text" id="chaseBriefText"><span class="departure-text-inner"></span><i class="letter-caret" aria-hidden="true"></i></p>
+      <p class="scene-prompt" id="chasePrompt">Nhấp để tiếp tục</p>
+    </section>
+
+    <section class="departure-screen build-end is-hidden" id="buildEndScreen" role="button" tabindex="0" aria-label="Hết bản dựng hiện tại">
+      <p class="build-end-title">Hết bản dựng hiện tại</p>
+      <p class="build-end-copy">Hành trình tạm dừng sau cuộc trò chuyện với tài xế taxi.</p>
+      <p class="scene-prompt">Nhấp để trở về màn hình bắt đầu</p>
     </section>
 
     <div class="game-hud is-hidden" id="gameHud" aria-label="Điều khiển trò chơi">
