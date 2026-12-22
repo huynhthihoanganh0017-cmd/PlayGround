@@ -167,7 +167,8 @@
       saves[emptySlot] = {name, chapter:'Màn hình bắt đầu', date:nowString(), updated:Date.now()};
       persistSaves(); closeDialog();
       showToast(`Đã tạo hành trình cho ${name} · Ô lưu ${String(emptySlot).padStart(2, '0')}`);
-      window.setTimeout(() => openGuide(), 500);
+      titleScreen.classList.add('is-hidden');
+      $('#gameLoading').classList.remove('is-hidden');
     });
   }
   function continueGame() {

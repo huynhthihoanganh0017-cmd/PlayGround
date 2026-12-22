@@ -84,6 +84,29 @@
     <div class="modal-backdrop is-hidden" id="modalBackdrop" role="presentation">
       <section class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"></section>
     </div>
+    <section class="game-loading is-hidden" id="gameLoading" aria-label="Đang chuẩn bị hành trình">
+      <div class="loading-table">
+        <div class="cloche" aria-hidden="true">
+          <div class="cloche-dome"></div>
+          <div class="cloche-knob"></div>
+          <div class="cloche-rim"></div>
+        </div>
+        <div class="serving-plate" aria-hidden="true">
+          <div class="plate-rim"></div>
+          <div class="napkin">
+            <span class="napkin-fold fold-one"></span>
+            <span class="napkin-fold fold-two"></span>
+            <span class="napkin-fold fold-three"></span>
+          </div>
+        </div>
+        <div class="loading-copy">
+          <p class="loading-kicker">MILLEY VALL · PHỤC VỤ RIÊNG</p>
+          <h2>Đang chuẩn bị bàn tiệc</h2>
+          <p class="loading-status"><span class="loading-dots"><i></i><i></i><i></i></span> <span id="loadingStatus">Mở cánh cổng linh hồn</span></p>
+        </div>
+      </div>
+    </section>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
   <script src="app.js"></script>
