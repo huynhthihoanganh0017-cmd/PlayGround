@@ -169,6 +169,11 @@
       showToast(`Đã tạo hành trình cho ${name} · Ô lưu ${String(emptySlot).padStart(2, '0')}`);
       titleScreen.classList.add('is-hidden');
       $('#gameLoading').classList.remove('is-hidden');
+
+      window.setTimeout(() => {
+        $('#gameLoading').classList.add('is-hidden');
+        $('#letterScreen').classList.remove('is-hidden');
+      }, 3200);
     });
   }
   function continueGame() {
@@ -190,6 +195,18 @@
     splash.classList.add('leaving');
     window.setTimeout(() => { splash.classList.add('is-hidden'); titleScreen.classList.remove('is-hidden'); }, 650);
   });
+  const letterScreen = $('#letterScreen');
+  const streetScreen = $('#streetScreen');
+  function openStreetScene() {
+    if (letterScreen.classList.contains('is-hidden')) return;
+    letterScreen.classList.add('is-hidden');
+    streetScreen.classList.remove('is-hidden');
+  }
+  letterScreen.addEventListener('click', openStreetScene);
+  letterScreen.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') openStreetScene();
+  });
+
   $('#newGameButton').addEventListener('click', newGame);
   $('#continueButton').addEventListener('click', continueGame);
   $('#loadButton').addEventListener('click', () => openSaves('load'));

@@ -107,6 +107,42 @@
       </div>
     </section>
 
+    <section class="letter-screen is-hidden" id="letterScreen" role="button" tabindex="0" aria-label="Mở cảnh tiếp theo">
+      <div class="letter-copy">
+        <p class="letter-date">Ngày 13 tháng 06</p>
+        <p class="letter-line">Cuộc gọi từ luật sư của ông nội tôi.</p>
+      </div>
+      <p class="letter-prompt">Nhấp/tap để tiếp tục</p>
+    </section>
+
+    <section class="street-screen is-hidden" id="streetScreen" aria-label="Cảnh đường phố trước nhà">
+      <div class="street-lids" id="streetLids" aria-hidden="true"><span></span><span></span></div>
+      <div class="street-sky">
+        <div class="street-cloud cloud-one"></div>
+        <div class="street-cloud cloud-two"></div>
+      </div>
+      <div class="street-horizon">
+        <div class="street-row">
+          <div class="townhouse" style="--house:#8b6859"><div class="roof"></div><div class="windows"><i></i><i></i></div><div class="door"></div></div>
+          <div class="townhouse" style="--house:#d0b18d"><div class="roof"></div><div class="windows"><i></i><i></i></div><div class="door"></div></div>
+          <div class="townhouse" style="--house:#9e7e70"><div class="roof"></div><div class="windows"><i></i><i></i></div><div class="door"></div></div>
+          <div class="townhouse" style="--house:#c3a37f"><div class="roof"></div><div class="windows"><i></i><i></i></div><div class="door"></div></div>
+          <div class="townhouse" style="--house:#82665d"><div class="roof"></div><div class="windows"><i></i><i></i></div><div class="door"></div></div>
+          <div class="townhouse" style="--house:#baa17f"><div class="roof"></div><div class="windows"><i></i><i></i></div><div class="door"></div></div>
+        </div>
+        <div class="street-road"></div>
+        <div class="mai-linh-taxi" id="maiLinhTaxi" aria-label="Taxi Mai Linh">
+          <div class="taxi-light"></div>
+          <div class="taxi-roof"><span>MAI LINH</span></div>
+          <div class="taxi-cabin"><i class="taxi-window"></i><i class="taxi-window rear"></i></div>
+          <div class="taxi-body"><span class="taxi-door"></span><b>MAILINH TAXI</b></div>
+          <div class="taxi-wheel wheel-left"></div>
+          <div class="taxi-wheel wheel-right"></div>
+        </div>
+      </div>
+      <div class="street-dialogue"><span>Nhân vật</span><p id="streetDialogueText">Tới rồi.</p></div>
+    </section>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
   <script src="app.js"></script>
