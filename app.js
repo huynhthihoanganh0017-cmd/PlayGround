@@ -14,6 +14,89 @@
   let toastTimer;
   let pauseWasOpen = false;
   let currentChapter = 'Màn hình bắt đầu';
+  let openingMusic;
+  let openingMusicTimer;
+
+  function getAudioLevel(kind) {
+    const master = Math.max(0, Number(prefs.master ?? 70)) / 100;
+    const value = kind === 'bgm' ? Number(prefs.bgm ?? 60) : Number(prefs.sfx ?? 80);
+    return master * (Math.max(0, value) / 100);
+  }
+
+  function stopOpeningMusic() {
+    clearTimeout(openingMusicTimer);
+    if (openingMusic) {
+      openingMusic.oscillators.forEach(({oscillator, gain}) => {
+        gain.gain.cancelScheduledValues(openingMusic.context.currentTime);
+        gain.gain.setTargetAtTime(0, openingMusic.context.currentTime, 0.08);
+        oscillator.stop(openingMusic.context.currentTime + 0.35);
+      });
+      openingMusic = null;
+    }
+  }
+
+  function playOpeningPiano() {
+    if (openingMusic) return;
+    if (!$('#soundButton').classList.contains('is-on')) return;
+
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+
+    const context = new AudioContext();
+    if (context.state === 'suspended') context.resume();
+
+    const oscillators = [];
+    const masterGain = context.createGain();
+    masterGain.gain.value = getAudioLevel('bgm') * 0.11;
+    masterGain.connect(context.destination);
+
+    const pianoNotes = [55, 65.41, 73.42, 61.74];
+    let noteIndex = 0;
+
+    const strike = () => {
+      if (openingMusic?.context !== context) return;
+      const now = context.currentTime;
+      const oscillator = context.createOscillator();
+      const overtone = context.createOscillator();
+      const gain = context.createGain();
+      const overtoneGain = context.createGain();
+      const filter = context.createBiquadFilter();
+
+      oscillator.type = 'triangle';
+      overtone.type = 'sine';
+      oscillator.frequency.setValueAtTime(pianoNotes[noteIndex % pianoNotes.length], now);
+      overtone.frequency.setValueAtTime(pianoNotes[noteIndex % pianoNotes.length] * 2.01, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(900, now);
+      filter.Q.value = 0.7;
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.85, now + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.8);
+
+      overtoneGain.gain.setValueAtTime(0.0001, now);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.16, now + 0.012);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+
+      oscillator.connect(filter);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+      oscillator.start(now);
+      overtone.start(now);
+      oscillator.stop(now + 4.1);
+      overtone.stop(now + 2.6);
+
+      oscillators.push({oscillator, gain});
+      noteIndex += 1;
+      openingMusicTimer = window.setTimeout(strike, 5400);
+    };
+
+    openingMusic = {context, oscillators, masterGain};
+    strike();
+  }
 
   function getPlayerName() {
     return (localStorage.getItem('soul-player-name') || '').trim() || 'Lữ khách';
@@ -94,6 +177,9 @@
       prefs[id] = Number(event.target.value);
       event.target.nextElementSibling.textContent = `${prefs[id]}%`;
       if (id === 'brightness') shell.style.filter = `brightness(${prefs.brightness}%)`;
+      if ((id === 'master' || id === 'bgm') && openingMusic) {
+        openingMusic.masterGain.gain.setTargetAtTime(getAudioLevel('bgm') * 0.11, openingMusic.context.currentTime, 0.08);
+      }
       persistPrefs();
     }));
     dialog.querySelector('#language').addEventListener('change', event => {
@@ -162,6 +248,8 @@
       button.setAttribute('aria-label', on ? 'Tắt âm thanh' : 'Bật âm thanh');
     });
     showToast(on ? 'Âm thanh đã bật' : 'Âm thanh đã tắt');
+    if (on) playOpeningPiano();
+    else stopOpeningMusic();
     if (!backdrop.classList.contains('is-hidden') && dialog.querySelector('#pauseSound')) openPause();
   }
   function setGameplayHud(visible) {
@@ -180,6 +268,8 @@
     if (window.stopStreetScene) window.stopStreetScene();
     resetStoryScenes();
     titleScreen.classList.remove('is-hidden');
+    stopOpeningMusic();
+    playOpeningPiano();
     updateContinue();
     showToast('Đã trở về màn hình bắt đầu');
   }
@@ -792,7 +882,9 @@
       saves[emptySlot] = {name, chapter:'Màn hình bắt đầu', date:nowString(), updated:Date.now()};
       persistSaves(); closeDialog();
       showToast(`Đã tạo hành trình cho ${name} · Ô lưu ${String(emptySlot).padStart(2, '0')}`);
+      playOpeningPiano();
       titleScreen.classList.add('is-hidden');
+      stopOpeningMusic();
       setGameplayHud(false);
       resetStoryScenes();
       currentChapter = 'Màn hình bắt đầu';
