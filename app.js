@@ -442,6 +442,23 @@
   const departureText = $('#departureText .departure-text-inner');
   const homeLetterScreen = $('#homeLetterScreen');
   const noteDialogue = $('#noteDialogue');
+  const homeRoomScreen = $('#homeRoomScreen');
+  const homeRoomImage = $('#homeRoomImage');
+  const taxiScreen = $('#taxiScreen');
+  const taxiDialogue = $('#taxiDialogue');
+  const taxiSpeaker = $('#taxiSpeaker');
+  const taxiLine = $('#taxiLine');
+  const taxiNext = $('#taxiNext');
+  const chaseBriefScreen = $('#chaseBriefScreen');
+  const chaseBriefText = $('#chaseBriefText .departure-text-inner');
+  const buildEndScreen = $('#buildEndScreen');
+  const ROOM_IMAGE_PRIMARY = 'assets/room-after-letter.jpg';
+  const ROOM_IMAGE_FALLBACK = 'assets/lawyer-cutscene.jpg';
+  const CHASE_BRIEF_TEXT = 'Cut tất cả mọi thứ bạn đã làm khắp nhà bạn. Và giờ hãy chạy nhanh trước thời gian đếm ngược kết thúc, kết thúc xe không chở bạn nữa và thua.';
+  const TAXI_LINES = [
+    {speaker: 'Bạn', line: 'Có kẻ theo dõi tôi.'},
+    {speaker: 'Tài xế', line: 'Ngồi vững.'}
+  ];
   const NOTE_TEXT = 'Luật sư Trung đã rời đi';
   const CUTSCENE_SECONDS = 7;
   let roomTimers = [];
@@ -453,6 +470,14 @@
   let departureReady = false;
   let departureTimers = [];
   let noteTimers = [];
+  let noteReady = false;
+  let taxiTimers = [];
+  let taxiLineIndex = 0;
+  let taxiReady = false;
+  let briefTimers = [];
+  let briefRun = 0;
+  let briefReady = false;
+  let roomImageRequested = false;
 
   function clearRoomTimers() {
     if (skipInterval) { window.clearInterval(skipInterval); skipInterval = null; }
@@ -468,6 +493,25 @@
   function clearNoteTimers() {
     noteTimers.forEach(id => window.clearTimeout(id));
     noteTimers = [];
+  }
+
+  function clearTaxiTimers() {
+    taxiTimers.forEach(id => window.clearTimeout(id));
+    taxiTimers = [];
+  }
+
+  function clearBriefTimers() {
+    briefTimers.forEach(id => window.clearTimeout(id));
+    briefTimers = [];
+  }
+
+  function prepareRoomImage() {
+    if (roomImageRequested) return;
+    roomImageRequested = true;
+    const probe = new Image();
+    probe.onload = () => { homeRoomImage.src = ROOM_IMAGE_PRIMARY; homeRoomImage.dataset.source = 'room'; };
+    probe.onerror = () => { homeRoomImage.src = ROOM_IMAGE_FALLBACK; homeRoomImage.dataset.source = 'fallback'; };
+    probe.src = ROOM_IMAGE_PRIMARY;
   }
 
   function openRoomCutscene() {
@@ -576,7 +620,119 @@
     $('#noteSpeaker').textContent = getPlayerName();
     noteDialogue.classList.remove('is-visible');
     clearNoteTimers();
+    noteReady = false;
+    prepareRoomImage();
     noteTimers.push(window.setTimeout(() => noteDialogue.classList.add('is-visible'), 650));
+    noteTimers.push(window.setTimeout(() => { noteReady = true; }, 1200));
+  }
+
+  /* ---------- Room after the letter → taxi dialogue → chase briefing ---------- */
+  function openHomeRoomScene() {
+    if (homeLetterScreen.classList.contains('is-hidden')) return;
+    clearNoteTimers();
+    noteReady = false;
+    noteDialogue.classList.remove('is-visible');
+    homeLetterScreen.classList.add('is-hidden');
+    clearTaxiTimers();
+    taxiReady = false;
+    homeRoomScreen.classList.remove('is-hidden');
+    setGameplayHud(true);
+    currentChapter = 'Căn phòng của ông';
+  }
+
+  function advanceHomeLetter() {
+    if (homeLetterScreen.classList.contains('is-hidden')) return;
+    if (!noteReady) { noteReady = true; noteDialogue.classList.add('is-visible'); return; }
+    openHomeRoomScene();
+  }
+
+  function showTaxiLine(index) {
+    const entry = TAXI_LINES[index];
+    if (!entry) return;
+    taxiSpeaker.textContent = entry.speaker;
+    taxiLine.textContent = entry.line;
+    taxiNext.textContent = 'Nhấp để tiếp tục ▸';
+    taxiDialogue.classList.remove('is-visible');
+    taxiReady = false;
+    taxiTimers.push(window.setTimeout(() => {
+      taxiDialogue.classList.add('is-visible');
+      taxiReady = true;
+    }, 380));
+  }
+
+  function openTaxiScene() {
+    if (homeRoomScreen.classList.contains('is-hidden')) return;
+    homeRoomScreen.classList.add('is-hidden');
+    clearTaxiTimers();
+    taxiLineIndex = 0;
+    taxiReady = false;
+    taxiDialogue.classList.remove('is-visible');
+    taxiScreen.classList.remove('is-hidden');
+    setGameplayHud(true);
+    currentChapter = 'Taxi · Ngồi vững';
+    showTaxiLine(taxiLineIndex);
+  }
+
+  function advanceTaxiScene() {
+    if (taxiScreen.classList.contains('is-hidden')) return;
+    if (!taxiReady) { taxiDialogue.classList.add('is-visible'); taxiReady = true; return; }
+    if (taxiLineIndex < TAXI_LINES.length - 1) {
+      taxiLineIndex += 1;
+      showTaxiLine(taxiLineIndex);
+      return;
+    }
+    openChaseBrief();
+  }
+
+  function openChaseBrief() {
+    clearTaxiTimers();
+    taxiReady = false;
+    taxiDialogue.classList.remove('is-visible');
+    taxiScreen.classList.add('is-hidden');
+    setGameplayHud(false);
+    currentChapter = 'Hướng dẫn';
+    chaseBriefScreen.classList.remove('is-hidden');
+    startChaseBrief();
+  }
+
+  function startChaseBrief() {
+    const run = ++briefRun;
+    clearBriefTimers();
+    briefReady = false;
+    chaseBriefScreen.classList.remove('is-ready');
+    chaseBriefText.textContent = '';
+    let index = 0;
+    const tick = () => {
+      if (run !== briefRun) return;
+      index += 1;
+      chaseBriefText.textContent = CHASE_BRIEF_TEXT.slice(0, index);
+      if (index < CHASE_BRIEF_TEXT.length) {
+        briefTimers.push(window.setTimeout(tick, 34));
+      } else {
+        briefReady = true;
+        chaseBriefScreen.classList.add('is-ready');
+      }
+    };
+    briefTimers.push(window.setTimeout(tick, 320));
+  }
+
+  function finishChaseBriefTyping() {
+    briefRun++;
+    clearBriefTimers();
+    chaseBriefText.textContent = CHASE_BRIEF_TEXT;
+    briefReady = true;
+    chaseBriefScreen.classList.add('is-ready');
+  }
+
+  function advanceChaseBrief() {
+    if (chaseBriefScreen.classList.contains('is-hidden')) return;
+    if (!briefReady) { finishChaseBriefTyping(); return; }
+    briefRun++;
+    clearBriefTimers();
+    chaseBriefScreen.classList.add('is-hidden');
+    chaseBriefScreen.classList.remove('is-ready');
+    buildEndScreen.classList.remove('is-hidden');
+    currentChapter = 'Hết bản dựng hiện tại';
   }
 
   function resetStoryScenes() {
@@ -606,8 +762,25 @@
     departureScreen.classList.remove('is-ready');
 
     clearNoteTimers();
+    noteReady = false;
     noteDialogue.classList.remove('is-visible');
     homeLetterScreen.classList.add('is-hidden');
+
+    clearTaxiTimers();
+    taxiLineIndex = 0;
+    taxiReady = false;
+    taxiDialogue.classList.remove('is-visible');
+    taxiScreen.classList.add('is-hidden');
+
+    briefRun++;
+    clearBriefTimers();
+    briefReady = false;
+    chaseBriefText.textContent = '';
+    chaseBriefScreen.classList.add('is-hidden');
+    chaseBriefScreen.classList.remove('is-ready');
+
+    homeRoomScreen.classList.add('is-hidden');
+    buildEndScreen.classList.add('is-hidden');
   }
 
   function newGame() {
@@ -697,6 +870,41 @@
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       advanceDepartureScreen();
+    }
+  });
+  homeLetterScreen.addEventListener('click', advanceHomeLetter);
+  homeLetterScreen.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      advanceHomeLetter();
+    }
+  });
+  homeRoomScreen.addEventListener('click', openTaxiScene);
+  homeRoomScreen.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openTaxiScene();
+    }
+  });
+  taxiScreen.addEventListener('click', advanceTaxiScene);
+  taxiScreen.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      advanceTaxiScene();
+    }
+  });
+  chaseBriefScreen.addEventListener('click', advanceChaseBrief);
+  chaseBriefScreen.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      advanceChaseBrief();
+    }
+  });
+  buildEndScreen.addEventListener('click', returnToTitle);
+  buildEndScreen.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      returnToTitle();
     }
   });
 
