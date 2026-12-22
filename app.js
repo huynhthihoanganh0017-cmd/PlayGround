@@ -279,6 +279,7 @@
   let phoneTimers = [];
   let phoneRun = 0;
   let phoneReady = false;
+  let willContinueReady = false;
 
   function clearPhoneTimers() {
     phoneTimers.forEach(id => window.clearTimeout(id));
@@ -388,8 +389,22 @@
     const scrollRect = willScroll.getBoundingClientRect();
     const heirRect = willHeirBlock.getBoundingClientRect();
     const signaturesVisible = heirRect.top < scrollRect.bottom - 90;
-    willScrollHint.classList.toggle('is-hidden', signaturesVisible);
+    willContinueReady = signaturesVisible;
     if (heirRect.top < scrollRect.bottom - 24) willHeirBlock.classList.add('is-signed');
+
+    const button = $('#willScrollButton');
+    if (signaturesVisible) {
+      if (button.dataset.mode !== 'continue') {
+        button.dataset.mode = 'continue';
+        button.innerHTML = 'Tiếp tục <span aria-hidden="true">▸</span>';
+        button.classList.add('is-continue');
+      }
+    } else if (button.dataset.mode !== 'scroll') {
+      button.dataset.mode = 'scroll';
+      button.innerHTML = 'Cuộn xuống phần ký tên <span aria-hidden="true">↓</span>';
+      button.classList.remove('is-continue');
+    }
+    willScrollHint.classList.remove('is-hidden');
   }
 
   function openWillScene() {
@@ -405,6 +420,11 @@
     $('#willHeirName').textContent = name;
     $('#willHeirSign').textContent = name;
     willHeirBlock.classList.remove('is-signed');
+    willContinueReady = false;
+    const button = $('#willScrollButton');
+    button.dataset.mode = 'scroll';
+    button.innerHTML = 'Cuộn xuống phần ký tên <span aria-hidden="true">↓</span>';
+    button.classList.remove('is-continue');
     willScreen.classList.remove('is-hidden');
     setGameplayHud(true);
     currentChapter = 'Bản di chúc';
@@ -413,15 +433,181 @@
     window.requestAnimationFrame(updateWillScrollState);
   }
 
+  /* ---------- 3D living-room cutscene + dialogue ---------- */
+  const roomScreen = $('#roomScreen');
+  const roomDialogue = $('#roomDialogue');
+  const cutsceneSkip = $('#cutsceneSkip');
+  const skipCount = $('#skipCount');
+  const departureScreen = $('#departureScreen');
+  const departureText = $('#departureText .departure-text-inner');
+  const homeLetterScreen = $('#homeLetterScreen');
+  const noteDialogue = $('#noteDialogue');
+  const NOTE_TEXT = 'Luật sư Trung đã rời đi';
+  const CUTSCENE_SECONDS = 7;
+  let roomTimers = [];
+  let skipInterval = null;
+  let roomCutsceneActive = false;
+  let roomDialogueReady = false;
+  let skipRemaining = CUTSCENE_SECONDS;
+  let departureRun = 0;
+  let departureReady = false;
+  let departureTimers = [];
+  let noteTimers = [];
+
+  function clearRoomTimers() {
+    if (skipInterval) { window.clearInterval(skipInterval); skipInterval = null; }
+    roomTimers.forEach(id => window.clearTimeout(id));
+    roomTimers = [];
+  }
+
+  function clearDepartureTimers() {
+    departureTimers.forEach(id => window.clearTimeout(id));
+    departureTimers = [];
+  }
+
+  function clearNoteTimers() {
+    noteTimers.forEach(id => window.clearTimeout(id));
+    noteTimers = [];
+  }
+
+  function openRoomCutscene() {
+    if (willScreen.classList.contains('is-hidden')) return;
+    willContinueReady = false;
+    willScreen.classList.add('is-hidden');
+    clearRoomTimers();
+    roomScreen.classList.remove('is-hidden', 'is-dialogue');
+    roomScreen.classList.add('is-cutscene');
+    roomDialogue.classList.remove('is-visible');
+    setGameplayHud(false);
+    currentChapter = 'Phòng khách – Luật sư Trung';
+
+    if (window.startRoomScene) window.startRoomScene();
+
+    roomCutsceneActive = true;
+    roomDialogueReady = false;
+    skipRemaining = CUTSCENE_SECONDS;
+    skipCount.textContent = String(skipRemaining);
+    cutsceneSkip.classList.remove('is-hidden');
+
+    skipInterval = window.setInterval(() => {
+      skipRemaining -= 1;
+      if (skipRemaining <= 0) {
+        skipRemaining = 0;
+        skipCount.textContent = '0';
+        finishRoomCutscene();
+        return;
+      }
+      skipCount.textContent = String(skipRemaining);
+    }, 1000);
+  }
+
+  function finishRoomCutscene() {
+    if (!roomCutsceneActive) return;
+    roomCutsceneActive = false;
+    clearRoomTimers();
+    cutsceneSkip.classList.add('is-hidden');
+    roomScreen.classList.remove('is-cutscene');
+    roomScreen.classList.add('is-dialogue');
+    if (window.setRoomDialogueMode) window.setRoomDialogueMode(true);
+    roomDialogue.classList.add('is-visible');
+    setGameplayHud(true);
+    currentChapter = 'Phòng khách – Luật sư Trung';
+    roomDialogueReady = false;
+    roomTimers.push(window.setTimeout(() => { roomDialogueReady = true; }, 420));
+  }
+
+  function openDepartureScreen() {
+    if (!roomScreen.classList.contains('is-dialogue')) return;
+    roomDialogueReady = false;
+    roomScreen.classList.add('is-hidden');
+    roomScreen.classList.remove('is-dialogue', 'is-cutscene');
+    roomDialogue.classList.remove('is-visible');
+    if (window.stopRoomScene) window.stopRoomScene();
+    setGameplayHud(false);
+    currentChapter = NOTE_TEXT;
+    departureScreen.classList.remove('is-hidden');
+    startDepartureSequence();
+  }
+
+  function startDepartureSequence() {
+    const run = ++departureRun;
+    clearDepartureTimers();
+    departureReady = false;
+    departureScreen.classList.remove('is-ready');
+    departureText.textContent = '';
+    let index = 0;
+    const tick = () => {
+      if (run !== departureRun) return;
+      index += 1;
+      departureText.textContent = NOTE_TEXT.slice(0, index);
+      if (index < NOTE_TEXT.length) {
+        departureTimers.push(window.setTimeout(tick, 75));
+      } else {
+        departureReady = true;
+        departureScreen.classList.add('is-ready');
+      }
+    };
+    departureTimers.push(window.setTimeout(tick, 260));
+  }
+
+  function finishDepartureTyping() {
+    departureRun++;
+    clearDepartureTimers();
+    departureText.textContent = NOTE_TEXT;
+    departureReady = true;
+    departureScreen.classList.add('is-ready');
+  }
+
+  function advanceDepartureScreen() {
+    if (departureScreen.classList.contains('is-hidden')) return;
+    if (!departureReady) { finishDepartureTyping(); return; }
+    openHomeLetterScene();
+  }
+
+  function openHomeLetterScene() {
+    departureRun++;
+    clearDepartureTimers();
+    departureReady = false;
+    departureScreen.classList.add('is-hidden');
+    departureScreen.classList.remove('is-ready');
+    homeLetterScreen.classList.remove('is-hidden');
+    setGameplayHud(true);
+    currentChapter = 'Lá thư của ông';
+    $('#noteSpeaker').textContent = getPlayerName();
+    noteDialogue.classList.remove('is-visible');
+    clearNoteTimers();
+    noteTimers.push(window.setTimeout(() => noteDialogue.classList.add('is-visible'), 650));
+  }
+
   function resetStoryScenes() {
     clearPhoneTimers();
     phoneRun++;
     phoneReady = false;
+    willContinueReady = false;
     phoneScreen.classList.add('is-hidden');
     phoneScreen.classList.remove('is-ready');
     willScreen.classList.add('is-hidden');
     willHeirBlock.classList.remove('is-signed');
     streetScreen.classList.remove('is-ready');
+
+    clearRoomTimers();
+    roomCutsceneActive = false;
+    roomDialogueReady = false;
+    cutsceneSkip.classList.add('is-hidden');
+    roomDialogue.classList.remove('is-visible');
+    roomScreen.classList.add('is-hidden');
+    roomScreen.classList.remove('is-cutscene', 'is-dialogue');
+    if (window.stopRoomScene) window.stopRoomScene();
+
+    departureRun++;
+    clearDepartureTimers();
+    departureReady = false;
+    departureScreen.classList.add('is-hidden');
+    departureScreen.classList.remove('is-ready');
+
+    clearNoteTimers();
+    noteDialogue.classList.remove('is-visible');
+    homeLetterScreen.classList.add('is-hidden');
   }
 
   function newGame() {
@@ -486,12 +672,33 @@
     }
   });
   willScroll.addEventListener('scroll', updateWillScrollState, {passive: true});
-  $('#willScrollButton').addEventListener('click', () => {
+  $('#willScrollButton').addEventListener('click', event => {
+    event.stopPropagation();
+    if (willContinueReady) {
+      openRoomCutscene();
+      return;
+    }
     const scrollRect = willScroll.getBoundingClientRect();
     const delta = willHeirBlock.getBoundingClientRect().top - scrollRect.top - 90;
     willScroll.scrollTo({top: willScroll.scrollTop + delta, behavior: 'smooth'});
   });
   window.addEventListener('resize', updateWillScrollState);
+
+  cutsceneSkip.addEventListener('click', event => {
+    event.stopPropagation();
+    if (roomCutsceneActive) finishRoomCutscene();
+  });
+  roomScreen.addEventListener('click', () => {
+    if (!roomScreen.classList.contains('is-dialogue') || !roomDialogueReady) return;
+    openDepartureScreen();
+  });
+  departureScreen.addEventListener('click', advanceDepartureScreen);
+  departureScreen.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      advanceDepartureScreen();
+    }
+  });
 
   $('#newGameButton').addEventListener('click', newGame);
   $('#continueButton').addEventListener('click', continueGame);

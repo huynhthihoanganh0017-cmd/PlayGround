@@ -8,7 +8,7 @@
   <title>The Soul Of Karma — Cánh Cổng Linh Hồn</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Dancing+Script:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Dancing+Script:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -193,6 +193,40 @@
       </div>
     </section>
 
+    <section class="room-screen is-hidden" id="roomScreen" aria-label="Phòng khách – Luật sư Trung">
+      <div class="room-canvas-wrap" id="roomCanvasWrap"></div>
+      <div class="room-vignette" aria-hidden="true"></div>
+      <div class="room-bar room-bar-top" aria-hidden="true"></div>
+      <div class="room-bar room-bar-bottom" aria-hidden="true"></div>
+      <button class="cutscene-skip is-hidden" id="cutsceneSkip" type="button">Bỏ qua · <b id="skipCount">7</b>s</button>
+      <div class="story-dialogue room-dialogue" id="roomDialogue">
+        <div class="story-dialogue-copy">
+          <span class="story-speaker">Luật sư Trung</span>
+          <p>Thủ tục thừa kế hoàn tất. Chúc mừng cậu, từ giờ ý nguyện của ông Thanh đã xong. Tôi về đây. Hẹn tái ngộ.</p>
+          <small class="story-next">Nhấp để tiếp tục ▸</small>
+        </div>
+        <div class="story-seal" aria-label="Dấu mộc Đã xác nhận"><span>Đã xác nhận</span></div>
+      </div>
+    </section>
+
+    <section class="departure-screen is-hidden" id="departureScreen" role="button" tabindex="0" aria-label="Tiếp tục">
+      <p class="departure-text" id="departureText"><span class="departure-text-inner"></span><i class="letter-caret" aria-hidden="true"></i></p>
+      <p class="scene-prompt" id="departurePrompt">Nhấp để tiếp tục</p>
+    </section>
+
+    <section class="note-screen is-hidden" id="homeLetterScreen" aria-label="Lá thư">
+      <div class="note-desk" aria-hidden="true"></div>
+      <article class="note-paper">
+        <p>Nhóc thối, về nhà ông ở đi, tiệm cà phê đang chờ chủ mới của nó đó. Trễ hẹn rồi.</p>
+      </article>
+      <div class="story-dialogue note-dialogue" id="noteDialogue">
+        <div class="story-dialogue-copy">
+          <span class="story-speaker" id="noteSpeaker">Bạn</span>
+          <p>Về quê ngay luôn à. Chuẩn bị liền thôi.</p>
+        </div>
+      </div>
+    </section>
+
     <div class="game-hud is-hidden" id="gameHud" aria-label="Điều khiển trò chơi">
       <button class="hud-button" id="hudMenuButton" aria-label="Mở menu tổng hợp" title="Menu">
         <span class="hud-bar"></span><span class="hud-bar"></span><span class="hud-bar"></span>
@@ -209,6 +243,7 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
   <script type="module" src="street-scene.js"></script>
+  <script type="module" src="room-scene.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
