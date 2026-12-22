@@ -158,6 +158,75 @@
     if (!backdrop.classList.contains('is-hidden') && dialog.querySelector('#menuSound')) openMenu();
     else if (!backdrop.classList.contains('is-hidden') && dialog.querySelector('#pauseSound')) openPause();
   }
+  const LETTER_DATE = 'Ngày 13 tháng 06';
+  const LETTER_LINE = 'Cuộc gọi từ luật sư của ông nội tôi.';
+  const letterScreen = $('#letterScreen');
+  const streetScreen = $('#streetScreen');
+  const letterDate = $('#letterDate');
+  const letterLine = $('#letterLine');
+  let letterRun = 0;
+  let letterReady = false;
+
+  function wait(ms) { return new Promise(resolve => window.setTimeout(resolve, ms)); }
+
+  function startLetterSequence() {
+    const run = ++letterRun;
+    const dateText = letterDate.querySelector('.letter-text');
+    const lineText = letterLine.querySelector('.letter-text');
+    dateText.textContent = '';
+    lineText.textContent = '';
+    letterDate.classList.remove('is-typing');
+    letterLine.classList.remove('is-typing');
+    letterScreen.classList.remove('is-ready');
+    letterReady = false;
+
+    async function typeInto(el, text, speed) {
+      el.classList.add('is-typing');
+      for (const ch of text) {
+        if (run !== letterRun) return false;
+        el.querySelector('.letter-text').textContent += ch;
+        await wait(speed);
+      }
+      el.classList.remove('is-typing');
+      return run === letterRun;
+    }
+
+    (async () => {
+      if (!(await typeInto(letterDate, LETTER_DATE, 52))) return;
+      await wait(320);
+      if (run !== letterRun) return;
+      if (!(await typeInto(letterLine, LETTER_LINE, 42))) return;
+      if (run !== letterRun) return;
+      letterReady = true;
+      letterScreen.classList.add('is-ready');
+    })();
+  }
+
+  function finishLetterTyping() {
+    letterRun++;
+    letterDate.querySelector('.letter-text').textContent = LETTER_DATE;
+    letterLine.querySelector('.letter-text').textContent = LETTER_LINE;
+    letterDate.classList.remove('is-typing');
+    letterLine.classList.remove('is-typing');
+    letterReady = true;
+    letterScreen.classList.add('is-ready');
+  }
+
+  function openStreetScene() {
+    if (letterScreen.classList.contains('is-hidden')) return;
+    letterRun++;
+    letterScreen.classList.add('is-hidden');
+    streetScreen.classList.remove('is-hidden');
+    if (window.startStreetScene) window.startStreetScene();
+    else window.addEventListener('street-scene-ready', () => window.startStreetScene(), {once:true});
+  }
+
+  function advanceLetterScreen() {
+    if (letterScreen.classList.contains('is-hidden')) return;
+    if (!letterReady) { finishLetterTyping(); return; }
+    openStreetScene();
+  }
+
   function newGame() {
     openDialog(`${dialogHeader('KHỞI TẠO HÀNH TRÌNH', 'Ai sẽ bước qua cánh cửa?')}<p class="dialog-copy">Đặt tên cho nhân vật của bạn. Tiến trình khởi đầu sẽ được ghi vào ô lưu đầu tiên đang trống.</p><label class="name-label" for="playerName">TÊN NHÂN VẬT</label><input class="name-input" id="playerName" maxlength="24" placeholder="Tên của bạn" value="${esc(localStorage.getItem('soul-player-name') || '')}"><div class="dialog-actions"><button class="dialog-button" data-close>Để sau</button><button class="dialog-button primary" id="beginJourney">Bắt đầu</button></div>`);
     dialog.querySelector('#beginJourney').addEventListener('click', () => {
@@ -172,7 +241,8 @@
 
       window.setTimeout(() => {
         $('#gameLoading').classList.add('is-hidden');
-        $('#letterScreen').classList.remove('is-hidden');
+        letterScreen.classList.remove('is-hidden');
+        startLetterSequence();
       }, 3200);
     });
   }
@@ -195,16 +265,12 @@
     splash.classList.add('leaving');
     window.setTimeout(() => { splash.classList.add('is-hidden'); titleScreen.classList.remove('is-hidden'); }, 650);
   });
-  const letterScreen = $('#letterScreen');
-  const streetScreen = $('#streetScreen');
-  function openStreetScene() {
-    if (letterScreen.classList.contains('is-hidden')) return;
-    letterScreen.classList.add('is-hidden');
-    streetScreen.classList.remove('is-hidden');
-  }
-  letterScreen.addEventListener('click', openStreetScene);
+  letterScreen.addEventListener('click', advanceLetterScreen);
   letterScreen.addEventListener('keydown', event => {
-    if (event.key === 'Enter' || event.key === ' ') openStreetScene();
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      advanceLetterScreen();
+    }
   });
 
   $('#newGameButton').addEventListener('click', newGame);
