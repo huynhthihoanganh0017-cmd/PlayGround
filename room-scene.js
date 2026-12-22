@@ -14,10 +14,10 @@ import * as THREE from './vendor/three.module.min.js';
   let camZOffset = 0;
   let resizeHandler = null;
 
-  const cutsceneCam = { x: 0, y: 1.5, z: 3.9 };
-  const dialogueCam = { x: 0.06, y: 1.34, z: 3.05 };
-  const cutsceneLook = new THREE.Vector3(0, 0.78, -1.5);
-  const dialogueLook = new THREE.Vector3(0.05, 0.82, -1.35);
+  const cutsceneCam = { x: 0, y: 1.9, z: 3.95 };
+  const dialogueCam = { x: 0.05, y: 1.5, z: 3.1 };
+  const cutsceneLook = new THREE.Vector3(0.03, 0.93, 0.22);
+  const dialogueLook = new THREE.Vector3(0.03, 1.02, -1.5);
   const currentLook = new THREE.Vector3().copy(cutsceneLook);
   const tmpLook = new THREE.Vector3();
 
@@ -201,10 +201,10 @@ import * as THREE from './vendor/three.module.min.js';
       ctx.fillStyle = '#2b2118';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '600 92px "Cormorant Garamond", Georgia, serif';
-      ctx.fillText('Di chúc', w / 2, 160);
+      ctx.font = '600 100px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText('Di chúc', w / 2, 290);
       ctx.fillStyle = 'rgba(70,52,32,.55)';
-      ctx.fillRect(w / 2 - 72, 208, 144, 2);
+      ctx.fillRect(w / 2 - 78, 352, 156, 3);
     });
   }
 
@@ -302,7 +302,7 @@ import * as THREE from './vendor/three.module.min.js';
 
   function createTable() {
     const group = new THREE.Group();
-    group.position.set(0, 0, 0.42);
+    group.position.set(0, 0, 1.15);
     const topMat = toon(0x8b5736);
     const legMat = toon(0x6d4128);
 
@@ -332,21 +332,21 @@ import * as THREE from './vendor/three.module.min.js';
 
     // will paper — only the title "Di chúc"
     const paperShadow = mesh(
-      new THREE.PlaneGeometry(0.7, 0.94),
-      new THREE.MeshBasicMaterial({ color: 0x1e140d, transparent: true, opacity: 0.28, depthWrite: false }),
-      0.16,
+      new THREE.PlaneGeometry(0.74, 0.98),
+      new THREE.MeshBasicMaterial({ color: 0x1e140d, transparent: true, opacity: 0.3, depthWrite: false }),
+      0.045,
       0.547,
-      0.34
+      0.115
     );
     paperShadow.rotation.x = -Math.PI / 2;
-    paperShadow.rotation.z = -0.14;
+    paperShadow.rotation.z = -0.06;
     group.add(paperShadow);
 
     const paperGroup = new THREE.Group();
-    paperGroup.position.set(0.14, 0.553, 0.34);
-    paperGroup.rotation.y = -0.14;
+    paperGroup.position.set(0.03, 0.553, 0.1);
+    paperGroup.rotation.y = -0.06;
     const paper = mesh(
-      new THREE.PlaneGeometry(0.62, 0.86),
+      new THREE.PlaneGeometry(0.66, 0.9),
       new THREE.MeshBasicMaterial({ map: willTexture() }),
       0,
       0,
@@ -358,7 +358,7 @@ import * as THREE from './vendor/three.module.min.js';
 
     // pen beside the paper
     const pen = new THREE.Group();
-    pen.position.set(0.63, 0.565, 0.46);
+    pen.position.set(0.58, 0.565, 0.3);
     pen.rotation.y = 0.55;
     const penBody = mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.36, 8), toon(0x24365e), 0, 0, 0);
     penBody.rotation.z = Math.PI / 2;
@@ -374,7 +374,7 @@ import * as THREE from './vendor/three.module.min.js';
 
     // tea cup + saucer
     const cupGroup = new THREE.Group();
-    cupGroup.position.set(-0.72, 0.55, 0.36);
+    cupGroup.position.set(-0.72, 0.55, 0.2);
     const saucer = mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.02, 16), toon(0xe9dfcc), 0, 0.01, 0);
     addEdges(saucer, 45);
     cupGroup.add(saucer);
@@ -395,153 +395,208 @@ import * as THREE from './vendor/three.module.min.js';
     const group = new THREE.Group();
     group.position.set(0, 0, -2.42);
 
-    const suit = toon(0x2a3650);
-    const suitDark = toon(0x1f2940);
-    const creaseMat = toon(0x3b4c70);
-    const shirt = toon(0xf2eee4);
-    const tie = toon(0x8f2f3a);
-    const skin = toon(0xf0c6a0);
-    const skinShade = toon(0xdfae88);
-    const hair = toon(0x231e20);
-    const shoe = toon(0x2c1f19);
-    const soleMat = toon(0x15110f);
-    const ink = new THREE.MeshBasicMaterial({ color: 0x18181d });
-    const eyeWhite = new THREE.MeshBasicMaterial({ color: 0xfbf7ee });
-    const glassesFrame = new THREE.MeshBasicMaterial({ color: 0x4a4038 });
+    const suit = toon(0x232329);
+    const suitDark = toon(0x17171c);
+    const creaseMat = toon(0x35353e);
+    const shirt = toon(0xf5f1e7);
+    const tie = toon(0x111116);
+    const skin = toon(0xe2ac78);
+    const skinShade = toon(0xc58f5d);
+    const hair = toon(0x2e231c);
+    const hairHi = toon(0x3c2e24);
+    const shoe = toon(0x1d1613);
+    const soleMat = toon(0x0f0c0a);
+    const ink = new THREE.MeshBasicMaterial({ color: 0x14141a });
+    const eyeWhite = new THREE.MeshBasicMaterial({ color: 0xfaf5ea });
 
     // seated hips
-    const hips = mesh(new THREE.BoxGeometry(0.54, 0.26, 0.42), suitDark, 0, 0.76, -0.02);
+    const hips = mesh(new THREE.BoxGeometry(0.58, 0.28, 0.44), suitDark, 0, 0.76, -0.02);
     hips.castShadow = true;
     addHullOutline(hips, 1.04);
     group.add(hips);
 
-    // torso
-    const torso = mesh(new THREE.BoxGeometry(0.62, 0.72, 0.36), suit, 0, 1.18, 0);
+    // broad-shouldered torso — black suit
+    const torso = mesh(new THREE.BoxGeometry(0.8, 0.76, 0.4), suit, 0, 1.2, 0);
     torso.castShadow = true;
     addHullOutline(torso, 1.04);
     group.add(torso);
 
-    const shirtFront = mesh(new THREE.BoxGeometry(0.24, 0.44, 0.025), shirt, 0, 1.32, 0.188);
-    group.add(shirtFront);
-    const tieMesh = mesh(new THREE.BoxGeometry(0.055, 0.34, 0.022), tie, 0, 1.29, 0.205);
-    group.add(tieMesh);
     for (const side of [-1, 1]) {
-      const lapel = mesh(new THREE.BoxGeometry(0.1, 0.42, 0.026), suitDark, side * 0.14, 1.31, 0.196);
-      lapel.rotation.z = side * 0.16;
-      group.add(lapel);
+      const shoulder = mesh(new THREE.SphereGeometry(0.17, 14, 12), suit, side * 0.42, 1.44, 0);
+      shoulder.scale.set(1.08, 0.84, 0.98);
+      shoulder.castShadow = true;
+      addHullOutline(shoulder, 1.05);
+      group.add(shoulder);
     }
 
-    // arms + hands resting on knees
+    // white shirt, collar and black tie
+    const shirtFront = mesh(new THREE.BoxGeometry(0.27, 0.48, 0.025), shirt, 0, 1.32, 0.206);
+    group.add(shirtFront);
     for (const side of [-1, 1]) {
-      const upper = mesh(new THREE.CapsuleGeometry(0.105, 0.34, 5, 10), suit, side * 0.39, 1.18, 0.04);
-      upper.rotation.z = side * 0.18;
+      const collar = mesh(new THREE.BoxGeometry(0.115, 0.15, 0.022), shirt, side * 0.072, 1.52, 0.214);
+      collar.rotation.z = side * -0.52;
+      group.add(collar);
+      const lapel = mesh(new THREE.BoxGeometry(0.125, 0.48, 0.03), suitDark, side * 0.17, 1.31, 0.214);
+      lapel.rotation.z = side * 0.2;
+      group.add(lapel);
+    }
+    const tieKnot = mesh(new THREE.BoxGeometry(0.08, 0.075, 0.032), tie, 0, 1.49, 0.229);
+    group.add(tieKnot);
+    const tieMesh = mesh(new THREE.BoxGeometry(0.06, 0.4, 0.024), tie, 0, 1.275, 0.226);
+    group.add(tieMesh);
+    const pocketWelt = mesh(new THREE.BoxGeometry(0.15, 0.016, 0.012), suitDark, 0.22, 1.35, 0.208);
+    group.add(pocketWelt);
+
+    // arms + white cuffs + hands resting on knees
+    for (const side of [-1, 1]) {
+      const upper = mesh(new THREE.CapsuleGeometry(0.118, 0.36, 5, 10), suit, side * 0.47, 1.2, 0.04);
+      upper.rotation.z = side * 0.16;
       upper.castShadow = true;
       addHullOutline(upper, 1.06);
       group.add(upper);
 
-      const forearm = mesh(new THREE.CapsuleGeometry(0.095, 0.34, 5, 10), suit, side * 0.31, 0.93, 0.3);
+      const forearm = mesh(new THREE.CapsuleGeometry(0.103, 0.34, 5, 10), suit, side * 0.34, 0.93, 0.3);
       forearm.rotation.x = Math.PI / 2 - 0.12;
       forearm.castShadow = true;
       addHullOutline(forearm, 1.06);
       group.add(forearm);
 
+      const cuff = mesh(new THREE.CylinderGeometry(0.098, 0.098, 0.07, 10), shirt, side * 0.31, 0.905, 0.47);
+      cuff.rotation.x = Math.PI / 2 - 0.12;
+      group.add(cuff);
+
       const hand = mesh(new THREE.SphereGeometry(0.1, 12, 10), skin, side * 0.29, 0.9, 0.55);
       hand.scale.set(1, 0.82, 1.16);
       addHullOutline(hand, 1.07);
       group.add(hand);
+      for (let f = -1; f <= 1; f++) {
+        const finger = mesh(new THREE.CapsuleGeometry(0.024, 0.1, 4, 8), skin, side * 0.29 + f * 0.052, 0.878, 0.64);
+        finger.rotation.x = Math.PI / 2 - 0.32;
+        group.add(finger);
+      }
     }
 
     // trouser legs — prominent in the cutscene
     for (const side of [-1, 1]) {
-      const x = side * 0.2;
-      const thigh = mesh(new THREE.CapsuleGeometry(0.135, 0.5, 6, 12), suit, x, 0.74, 0.34);
+      const x = side * 0.21;
+      const thigh = mesh(new THREE.CapsuleGeometry(0.15, 0.5, 6, 12), suit, x, 0.74, 0.34);
       thigh.rotation.x = Math.PI / 2;
       thigh.castShadow = true;
       addHullOutline(thigh, 1.06);
       group.add(thigh);
 
-      const knee = mesh(new THREE.SphereGeometry(0.14, 14, 12), suit, x, 0.74, 0.71);
+      const knee = mesh(new THREE.SphereGeometry(0.152, 14, 12), suit, x, 0.74, 0.71);
       knee.castShadow = true;
       addHullOutline(knee, 1.06);
       group.add(knee);
 
-      const shin = mesh(new THREE.CylinderGeometry(0.125, 0.108, 0.56, 12), suit, x, 0.45, 0.71);
+      const shin = mesh(new THREE.CylinderGeometry(0.135, 0.115, 0.56, 12), suit, x, 0.45, 0.71);
       shin.castShadow = true;
       addHullOutline(shin, 1.05);
       group.add(shin);
 
-      const cuff = mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.09, 12), suitDark, x, 0.2, 0.71);
-      addHullOutline(cuff, 1.05);
-      group.add(cuff);
+      const cuffLeg = mesh(new THREE.CylinderGeometry(0.128, 0.128, 0.09, 12), suitDark, x, 0.2, 0.71);
+      addHullOutline(cuffLeg, 1.05);
+      group.add(cuffLeg);
 
-      const crease = mesh(new THREE.BoxGeometry(0.014, 0.4, 0.012), creaseMat, x, 0.46, 0.835);
+      const crease = mesh(new THREE.BoxGeometry(0.016, 0.42, 0.012), creaseMat, x, 0.46, 0.843);
       group.add(crease);
 
       const sock = mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.08, 10), toon(0xe8e2d6), x, 0.17, 0.72);
       group.add(sock);
 
-      const shoeMesh = mesh(new THREE.CapsuleGeometry(0.088, 0.24, 5, 10), shoe, x, 0.1, 0.86);
+      const shoeMesh = mesh(new THREE.CapsuleGeometry(0.09, 0.24, 5, 10), shoe, x, 0.1, 0.86);
       shoeMesh.rotation.x = Math.PI / 2;
       shoeMesh.castShadow = true;
       addHullOutline(shoeMesh, 1.07);
       group.add(shoeMesh);
 
-      const sole = mesh(new THREE.BoxGeometry(0.19, 0.035, 0.42), soleMat, x, 0.035, 0.85);
+      const sole = mesh(new THREE.BoxGeometry(0.2, 0.035, 0.42), soleMat, x, 0.035, 0.85);
       group.add(sole);
     }
 
     // neck + head
-    const neck = mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.16, 10), skin, 0, 1.6, 0.02);
+    const neck = mesh(new THREE.CylinderGeometry(0.1, 0.115, 0.17, 10), skin, 0, 1.62, 0.02);
     group.add(neck);
 
     const headGroup = new THREE.Group();
-    headGroup.position.set(0, 1.78, 0.03);
+    headGroup.position.set(0, 1.8, 0.03);
     group.add(headGroup);
     lawyerHead = headGroup;
 
     const head = mesh(new THREE.SphereGeometry(0.21, 18, 14), skin, 0, 0, 0);
-    head.scale.set(0.95, 1.06, 0.95);
+    head.scale.set(0.97, 1.06, 0.96);
     head.castShadow = true;
     addHullOutline(head, 1.05);
     headGroup.add(head);
 
-    const hairCap = mesh(new THREE.SphereGeometry(0.225, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), hair, 0, 0.035, -0.02);
+    const jaw = mesh(new THREE.SphereGeometry(0.17, 16, 12), skin, 0, -0.105, 0.02);
+    jaw.scale.set(1.08, 0.92, 0.98);
+    addHullOutline(jaw, 1.04);
+    headGroup.add(jaw);
+
+    // short dark-brown hair, swept back
+    const hairCap = mesh(new THREE.SphereGeometry(0.224, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), hair, 0, 0.04, -0.02);
     addHullOutline(hairCap, 1.04);
     headGroup.add(hairCap);
 
-    const backHair = mesh(new THREE.SphereGeometry(0.2, 14, 10), hair, 0, 0, -0.09);
-    backHair.scale.set(1.02, 0.95, 0.7);
+    const backHair = mesh(new THREE.SphereGeometry(0.2, 14, 10), hair, 0, 0.01, -0.085);
+    backHair.scale.set(1.02, 0.95, 0.72);
     headGroup.add(backHair);
 
-    const bangs = mesh(new THREE.BoxGeometry(0.3, 0.09, 0.06), hair, 0.03, 0.14, 0.15);
-    bangs.rotation.z = -0.1;
-    headGroup.add(bangs);
+    const topHair = mesh(new THREE.SphereGeometry(0.228, 18, 12), hair, 0, 0.1, -0.01);
+    topHair.scale.set(0.99, 0.66, 1.0);
+    addHullOutline(topHair, 1.04);
+    headGroup.add(topHair);
+    const fringe = mesh(new THREE.BoxGeometry(0.31, 0.075, 0.13), hairHi, 0.025, 0.155, 0.108);
+    fringe.rotation.x = -0.26;
+    fringe.rotation.z = -0.1;
+    addHullOutline(fringe, 1.05);
+    headGroup.add(fringe);
+    const fringeLock = mesh(new THREE.BoxGeometry(0.14, 0.06, 0.11), hair, 0.115, 0.14, 0.12);
+    fringeLock.rotation.x = -0.3;
+    fringeLock.rotation.z = 0.22;
+    headGroup.add(fringeLock);
+    const sidePart = mesh(new THREE.BoxGeometry(0.075, 0.14, 0.15), hair, -0.155, 0.115, 0.02);
+    sidePart.rotation.z = 0.26;
+    headGroup.add(sidePart);
 
     for (const side of [-1, 1]) {
-      const sideburn = mesh(new THREE.BoxGeometry(0.04, 0.16, 0.07), hair, side * 0.19, 0.02, 0.02);
+      const sideburn = mesh(new THREE.BoxGeometry(0.036, 0.14, 0.06), hair, side * 0.195, 0.005, 0.025);
       headGroup.add(sideburn);
-      const ear = mesh(new THREE.SphereGeometry(0.045, 10, 8), skinShade, side * 0.2, 0, 0);
-      ear.scale.set(0.6, 1, 0.8);
+      const ear = mesh(new THREE.SphereGeometry(0.047, 10, 8), skinShade, side * 0.205, -0.005, 0.005);
+      ear.scale.set(0.58, 1, 0.8);
       headGroup.add(ear);
-      const sclera = mesh(new THREE.SphereGeometry(0.038, 10, 8), eyeWhite, side * 0.08, 0.02, 0.186);
-      sclera.scale.set(1, 0.82, 0.42);
+
+      // stern, narrow eyes
+      const sclera = mesh(new THREE.SphereGeometry(0.04, 10, 8), eyeWhite, side * 0.086, 0.005, 0.186);
+      sclera.scale.set(1, 0.6, 0.42);
       headGroup.add(sclera);
-      const rim = mesh(new THREE.TorusGeometry(0.06, 0.0045, 6, 20), glassesFrame, side * 0.08, 0.02, 0.201);
-      headGroup.add(rim);
-      const eye = mesh(new THREE.SphereGeometry(0.016, 8, 8), ink, side * 0.08, 0.02, 0.2);
-      eye.scale.set(1, 1.15, 0.5);
+      const eye = mesh(new THREE.SphereGeometry(0.017, 8, 8), ink, side * 0.082, 0.005, 0.201);
+      eye.scale.set(1, 1.05, 0.5);
       headGroup.add(eye);
-      const brow = mesh(new THREE.BoxGeometry(0.075, 0.014, 0.012), hair, side * 0.08, 0.098, 0.196);
-      brow.rotation.z = side * -0.08;
+      const lid = mesh(new THREE.BoxGeometry(0.08, 0.009, 0.012), ink, side * 0.085, 0.034, 0.2);
+      lid.rotation.z = side * 0.14;
+      headGroup.add(lid);
+      const brow = mesh(new THREE.BoxGeometry(0.1, 0.021, 0.018), hair, side * 0.09, 0.083, 0.197);
+      brow.rotation.z = side * 0.16;
       headGroup.add(brow);
     }
-    const bridge = mesh(new THREE.BoxGeometry(0.04, 0.008, 0.01), ink, 0, 0.03, 0.202);
-    headGroup.add(bridge);
-    const nose = mesh(new THREE.SphereGeometry(0.025, 8, 8), skinShade, 0, -0.012, 0.205);
-    nose.scale.set(0.8, 1.1, 0.8);
+
+    const nose = mesh(new THREE.BoxGeometry(0.034, 0.095, 0.05), skinShade, 0, -0.012, 0.202);
+    nose.rotation.x = 0.12;
     headGroup.add(nose);
-    const mouth = mesh(new THREE.BoxGeometry(0.07, 0.012, 0.012), toon(0x9b5f52), 0, -0.088, 0.198);
+    const noseTip = mesh(new THREE.SphereGeometry(0.03, 8, 8), skinShade, 0, -0.052, 0.216);
+    noseTip.scale.set(1, 0.8, 0.8);
+    headGroup.add(noseTip);
+
+    const mouth = mesh(new THREE.BoxGeometry(0.095, 0.014, 0.012), toon(0x8a5849), 0, -0.108, 0.2);
     headGroup.add(mouth);
+    for (const side of [-1, 1]) {
+      const corner = mesh(new THREE.BoxGeometry(0.024, 0.011, 0.012), toon(0x8a5849), side * 0.056, -0.111, 0.199);
+      corner.rotation.z = side * 0.25;
+      headGroup.add(corner);
+    }
 
     lawyer = group;
     return group;
