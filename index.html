@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#101624">
+  <title>The Soul Of Karma — Chuyến về nhà</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game-shell" aria-label="The Soul Of Karma: Chuyến về nhà">
+    <canvas id="game" width="1280" height="800" aria-label="Bản đồ căn nhà khởi đầu"></canvas>
+    <div class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><div><b>THE SOUL OF KARMA</b><small>CHUYẾN VỀ NHÀ · MAP 01</small></div></div>
+      <div class="floor-pill"><span class="pulse"></span><span id="floor-label">TẦNG 3 · NHÀ MÌNH</span></div>
+      <button id="map-toggle" class="icon-btn" aria-label="Bật tắt bản đồ">⌖ <span>BẢN ĐỒ</span></button>
+      <button id="sound-toggle" class="icon-btn" aria-label="Bật tắt âm thanh">♫</button>
+    </div>
+    <aside id="map-card" class="map-card">
+      <div class="map-head"><div><small>BẢN ĐỒ BONG BÓNG</small><strong>Ngôi nhà đầu tiên</strong></div><span class="map-live">● ĐANG Ở ĐÂY</span></div>
+      <div class="bubble-map" id="bubble-map">
+        <div class="bubble-line"></div>
+        <button class="bubble" data-floor="4"><b>04</b><span>Sân thượng</span></button>
+        <button class="bubble" data-floor="3"><b>03</b><span>Nhà mình</span></button>
+        <button class="bubble" data-floor="2"><b>02</b><span>Tầng hàng xóm</span></button>
+        <button class="bubble" data-floor="1"><b>01</b><span>Sảnh &amp; taxi</span></button>
+      </div>
+      <p class="map-note">Khám phá quanh nhà · tìm cầu thang để đổi tầng</p>
+    </aside>
+    <section class="mission-card">
+      <div class="mission-heading"><span>✦</span><div><small>NHIỆM VỤ</small><strong id="mission-title">Gom đồ về quê</strong></div></div>
+      <div id="item-list" class="item-list"></div>
+    </section>
+    <div class="timer" id="timer-card"><span class="timer-icon">◷</span><div><small>CHUYẾN XE RỜI BẾN SAU</small><strong id="timer">05:00</strong></div></div>
+    <div id="toast" class="toast" aria-live="polite"></div>
+    <div class="bottom-hint"><span class="keycap">WASD</span><span>di chuyển</span><span class="keycap">E</span><span>tương tác</span><span class="keycap">SHIFT</span><span>chạy nhanh</span></div>
+    <div id="touch-controls" class="touch-controls">
+      <div id="joystick" class="joystick"><div class="joy-knob"></div></div>
+      <button id="touch-use" class="touch-use">E</button>
+    </div>
+    <div id="orientation" class="orientation"><div>↻</div><b>Hãy xoay ngang thiết bị</b><span>Chuyến đi này cần một khung cảnh rộng hơn.</span></div>
+    <div id="screen" class="screen visible">
+      <div class="screen-panel intro-panel">
+        <div class="eyebrow"><span>✦</span> MỘT NGÀY RẤT ĐỜI THƯỜNG</div>
+        <h1>Đường về<br><em>nhà.</em></h1>
+        <p>Chuyến xe quê sắp chạy. Khám phá căn nhà, gom những món đồ thân thuộc rồi kịp xuống taxi trước khi đồng hồ điểm giờ.</p>
+        <div class="intro-meta"><span>◈ 4 tầng để khám phá</span><span>◷ 5 phút khi chuông reo</span></div>
+        <button id="start-btn" class="primary-btn">BẮT ĐẦU CHUYẾN ĐI <span>→</span></button>
+        <div class="controls-caption">WASD / phím mũi tên để đi · E tương tác · Shift chạy</div>
+      </div>
+      <div class="screen-art"><div class="sun-orb"></div><div class="art-window"></div><div class="art-plant">✦</div><div class="art-caption">MỘT CĂN NHÀ · RẤT NHIỀU KỶ NIỆM</div></div>
+    </div>
+    <div id="result-screen" class="screen result-screen">
+      <div class="screen-panel result-panel"><div class="eyebrow">✦ MAP 01 · NGÔI NHÀ ĐẦU TIÊN</div><h2 id="result-title">Chuyến đi bắt đầu!</h2><p id="result-copy"></p><button id="retry-btn" class="primary-btn">CHƠI LẠI <span>↻</span></button></div>
+    </div>
+    <button id="pause-btn" class="pause-btn" aria-label="Tạm dừng">Ⅱ</button>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
