@@ -1,270 +1,315 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200" role="img" aria-label="Người trùm kín mặt ngồi trên xe buýt, một tay cầm điện thoại, một tay giữ tờ báo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1350" width="900" height="1350" role="img" aria-label="Người trùm kín mặt ngồi bên cửa sổ xe buýt, một tay cầm điện thoại, một tay giữ tờ báo">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f1f2ee"/>
-      <stop offset="0.55" stop-color="#e0e4e2"/>
-      <stop offset="1" stop-color="#c7d0d4"/>
+      <stop offset="0" stop-color="#f0ece1"/>
+      <stop offset="0.55" stop-color="#e5e0d3"/>
+      <stop offset="1" stop-color="#d2ccbd"/>
     </linearGradient>
     <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2a3039"/>
-      <stop offset="1" stop-color="#151920"/>
+      <stop offset="0" stop-color="#bdb9ac"/>
+      <stop offset="0.55" stop-color="#aaa79a"/>
+      <stop offset="1" stop-color="#8c8b82"/>
     </linearGradient>
-    <linearGradient id="hood" x1="0.15" y1="0" x2="0.95" y2="1">
-      <stop offset="0" stop-color="#343a44"/>
-      <stop offset="0.4" stop-color="#1c2028"/>
-      <stop offset="1" stop-color="#090b10"/>
-    </linearGradient>
-    <linearGradient id="cloth" x1="0.1" y1="0" x2="0.9" y2="1">
-      <stop offset="0" stop-color="#252a33"/>
-      <stop offset="0.55" stop-color="#13161c"/>
-      <stop offset="1" stop-color="#07090d"/>
+    <linearGradient id="hoodie" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#2d333d"/>
+      <stop offset="0.4" stop-color="#1b1f27"/>
+      <stop offset="1" stop-color="#0b0e13"/>
     </linearGradient>
     <linearGradient id="skin" x1="0.1" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#e3b78c"/>
-      <stop offset="0.55" stop-color="#c2905f"/>
-      <stop offset="1" stop-color="#8b5f40"/>
+      <stop offset="0" stop-color="#e9c096"/>
+      <stop offset="0.5" stop-color="#d5a578"/>
+      <stop offset="1" stop-color="#a87a55"/>
     </linearGradient>
     <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f6f2e6"/>
-      <stop offset="0.65" stop-color="#ded8c9"/>
-      <stop offset="1" stop-color="#bab4a5"/>
+      <stop offset="0" stop-color="#f2eee1"/>
+      <stop offset="0.55" stop-color="#e3dece"/>
+      <stop offset="1" stop-color="#c0baa9"/>
+    </linearGradient>
+    <linearGradient id="seat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3e4a58"/>
+      <stop offset="1" stop-color="#222a35"/>
+    </linearGradient>
+    <linearGradient id="faceShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a120c" stop-opacity="0.9"/>
+      <stop offset="0.2" stop-color="#1a120c" stop-opacity="0.35"/>
+      <stop offset="0.45" stop-color="#1a120c" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.24"/>
-      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.3"/>
+      <stop offset="0.4" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.14"/>
     </linearGradient>
-    <radialGradient id="phoneGlow" cx="0.5" cy="0.4" r="0.62">
-      <stop offset="0" stop-color="#a9d6ff" stop-opacity="0.6"/>
-      <stop offset="1" stop-color="#a9d6ff" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="vignette" cx="0.5" cy="0.45" r="0.8">
-      <stop offset="0.42" stop-color="#000000" stop-opacity="0"/>
-      <stop offset="1" stop-color="#000000" stop-opacity="0.58"/>
+    <radialGradient id="vignette" cx="0.5" cy="0.45" r="0.82">
+      <stop offset="0.4" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.5"/>
     </radialGradient>
     <filter id="grain">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
       <feColorMatrix type="saturate" values="0"/>
     </filter>
     <clipPath id="glassClip">
-      <rect x="26" y="30" width="848" height="640" rx="6"/>
+      <rect x="70" y="18" width="760" height="770" rx="4"/>
     </clipPath>
   </defs>
 
-  <!-- interior wall -->
-  <rect width="900" height="1200" fill="url(#wall)"/>
+  <rect width="900" height="1350" fill="url(#wall)"/>
 
   <!-- window frame -->
-  <rect x="0" y="0" width="900" height="706" fill="#171b21"/>
-  <rect x="18" y="22" width="864" height="656" rx="8" fill="#0d1015"/>
+  <rect x="26" y="0" width="848" height="828" fill="#cdc7b6"/>
+  <rect x="44" y="0" width="812" height="812" fill="#b5afa0"/>
 
   <!-- outside the window -->
   <g clip-path="url(#glassClip)">
-    <rect x="26" y="30" width="848" height="640" fill="url(#sky)"/>
+    <rect x="70" y="18" width="760" height="770" fill="url(#sky)"/>
 
-    <!-- far apartment block -->
-    <rect x="26" y="292" width="848" height="230" fill="#b7bec3"/>
-    <rect x="26" y="292" width="848" height="24" fill="#a6aeb4"/>
-    <g fill="#9aa4ab">
-      <rect x="60" y="334" width="52" height="38"/><rect x="130" y="334" width="52" height="38"/>
-      <rect x="200" y="334" width="52" height="38"/><rect x="270" y="334" width="52" height="38"/>
-      <rect x="340" y="334" width="52" height="38"/><rect x="410" y="334" width="52" height="38"/>
-      <rect x="480" y="334" width="52" height="38"/><rect x="550" y="334" width="52" height="38"/>
-      <rect x="620" y="334" width="52" height="38"/><rect x="690" y="334" width="52" height="38"/>
-      <rect x="760" y="334" width="52" height="38"/>
-      <rect x="60" y="402" width="52" height="38"/><rect x="130" y="402" width="52" height="38"/>
-      <rect x="200" y="402" width="52" height="38"/><rect x="270" y="402" width="52" height="38"/>
-      <rect x="340" y="402" width="52" height="38"/><rect x="410" y="402" width="52" height="38"/>
-      <rect x="480" y="402" width="52" height="38"/><rect x="550" y="402" width="52" height="38"/>
-      <rect x="620" y="402" width="52" height="38"/><rect x="690" y="402" width="52" height="38"/>
-      <rect x="760" y="402" width="52" height="38"/>
-      <rect x="60" y="470" width="52" height="38"/><rect x="130" y="470" width="52" height="38"/>
-      <rect x="200" y="470" width="52" height="38"/><rect x="270" y="470" width="52" height="38"/>
-      <rect x="340" y="470" width="52" height="38"/><rect x="410" y="470" width="52" height="38"/>
-      <rect x="480" y="470" width="52" height="38"/><rect x="550" y="470" width="52" height="38"/>
-      <rect x="620" y="470" width="52" height="38"/><rect x="690" y="470" width="52" height="38"/>
-      <rect x="760" y="470" width="52" height="38"/>
+    <!-- far building -->
+    <rect x="300" y="150" width="560" height="300" fill="#cbb997"/>
+    <rect x="300" y="150" width="560" height="12" fill="#bda989"/>
+    <g fill="#ad9673" opacity="0.8">
+      <rect x="322" y="184" width="30" height="26"/><rect x="368" y="184" width="30" height="26"/>
+      <rect x="414" y="184" width="30" height="26"/><rect x="460" y="184" width="30" height="26"/>
+      <rect x="506" y="184" width="30" height="26"/><rect x="552" y="184" width="30" height="26"/>
+      <rect x="598" y="184" width="30" height="26"/><rect x="644" y="184" width="30" height="26"/>
+      <rect x="690" y="184" width="30" height="26"/><rect x="736" y="184" width="30" height="26"/>
+      <rect x="782" y="184" width="30" height="26"/>
+      <rect x="322" y="228" width="30" height="26"/><rect x="368" y="228" width="30" height="26"/>
+      <rect x="414" y="228" width="30" height="26"/><rect x="460" y="228" width="30" height="26"/>
+      <rect x="506" y="228" width="30" height="26"/><rect x="552" y="228" width="30" height="26"/>
+      <rect x="598" y="228" width="30" height="26"/><rect x="644" y="228" width="30" height="26"/>
+      <rect x="690" y="228" width="30" height="26"/><rect x="736" y="228" width="30" height="26"/>
+      <rect x="782" y="228" width="30" height="26"/>
+      <rect x="322" y="272" width="30" height="26"/><rect x="368" y="272" width="30" height="26"/>
+      <rect x="414" y="272" width="30" height="26"/><rect x="460" y="272" width="30" height="26"/>
+      <rect x="506" y="272" width="30" height="26"/><rect x="552" y="272" width="30" height="26"/>
+      <rect x="598" y="272" width="30" height="26"/><rect x="644" y="272" width="30" height="26"/>
+      <rect x="690" y="272" width="30" height="26"/><rect x="736" y="272" width="30" height="26"/>
+      <rect x="782" y="272" width="30" height="26"/>
     </g>
 
     <!-- mid building -->
-    <rect x="470" y="156" width="404" height="150" fill="#c5cacc"/>
-    <rect x="470" y="156" width="404" height="16" fill="#b3b9bb"/>
-    <g fill="#a9b1b5">
-      <rect x="500" y="190" width="46" height="34"/><rect x="566" y="190" width="46" height="34"/>
-      <rect x="632" y="190" width="46" height="34"/><rect x="698" y="190" width="46" height="34"/>
-      <rect x="764" y="190" width="46" height="34"/><rect x="830" y="190" width="40" height="34"/>
-      <rect x="500" y="246" width="46" height="34"/><rect x="566" y="246" width="46" height="34"/>
-      <rect x="632" y="246" width="46" height="34"/><rect x="698" y="246" width="46" height="34"/>
-      <rect x="764" y="246" width="46" height="34"/><rect x="830" y="246" width="40" height="34"/>
+    <rect x="70" y="392" width="760" height="230" fill="#c8b492"/>
+    <rect x="70" y="392" width="760" height="14" fill="#b8a382"/>
+    <g fill="#b09a77" opacity="0.75">
+      <rect x="92" y="424" width="44" height="32"/><rect x="152" y="424" width="44" height="32"/>
+      <rect x="212" y="424" width="44" height="32"/><rect x="272" y="424" width="44" height="32"/>
+      <rect x="332" y="424" width="44" height="32"/><rect x="392" y="424" width="44" height="32"/>
+      <rect x="452" y="424" width="44" height="32"/><rect x="512" y="424" width="44" height="32"/>
+      <rect x="572" y="424" width="44" height="32"/><rect x="632" y="424" width="44" height="32"/>
+      <rect x="692" y="424" width="44" height="32"/><rect x="752" y="424" width="44" height="32"/>
+      <rect x="92" y="474" width="44" height="32"/><rect x="152" y="474" width="44" height="32"/>
+      <rect x="212" y="474" width="44" height="32"/><rect x="272" y="474" width="44" height="32"/>
+      <rect x="332" y="474" width="44" height="32"/><rect x="392" y="474" width="44" height="32"/>
+      <rect x="452" y="474" width="44" height="32"/><rect x="512" y="474" width="44" height="32"/>
+      <rect x="572" y="474" width="44" height="32"/><rect x="632" y="474" width="44" height="32"/>
+      <rect x="692" y="474" width="44" height="32"/><rect x="752" y="474" width="44" height="32"/>
     </g>
 
-    <!-- snow ground -->
-    <rect x="26" y="522" width="848" height="148" fill="#d6dcdc"/>
-    <rect x="26" y="522" width="848" height="18" fill="#c4cccc"/>
+    <!-- snow-covered ground / low roofs -->
+    <rect x="70" y="622" width="760" height="166" fill="#dcd7c8"/>
+    <rect x="70" y="622" width="760" height="14" fill="#c9c3b3"/>
+    <g fill="#bdb7a6" opacity="0.6">
+      <rect x="110" y="660" width="120" height="10"/><rect x="260" y="660" width="150" height="10"/>
+      <rect x="440" y="660" width="130" height="10"/><rect x="600" y="660" width="170" height="10"/>
+      <rect x="150" y="700" width="90" height="8"/><rect x="330" y="700" width="140" height="8"/>
+      <rect x="520" y="700" width="110" height="8"/><rect x="680" y="700" width="100" height="8"/>
+    </g>
 
     <!-- bare trees -->
-    <g stroke="#6f7a74" stroke-width="6" fill="none" stroke-linecap="round">
-      <path d="M120 640 L120 300"/>
-      <path d="M120 470 L74 410"/><path d="M120 430 L168 372"/><path d="M120 380 L92 330"/>
-      <path d="M74 410 L48 392"/><path d="M74 410 L82 366"/>
-      <path d="M168 372 L196 350"/><path d="M168 372 L160 330"/>
+    <g stroke="#6f6355" fill="none" stroke-linecap="round">
+      <path d="M150 790 L150 292" stroke-width="9"/>
+      <path d="M150 520 L88 450" stroke-width="6"/><path d="M150 470 L214 398" stroke-width="6"/>
+      <path d="M150 400 L106 342" stroke-width="5"/><path d="M214 398 L248 362" stroke-width="4"/>
+      <path d="M88 450 L60 426" stroke-width="4"/><path d="M88 450 L98 398" stroke-width="4"/>
+      <path d="M648 790 L648 330" stroke-width="8"/>
+      <path d="M648 546 L708 476" stroke-width="5"/><path d="M648 476 L596 408" stroke-width="5"/>
+      <path d="M708 476 L744 444" stroke-width="4"/><path d="M596 408 L572 368" stroke-width="4"/>
+      <path d="M648 386 L684 336" stroke-width="4"/>
     </g>
-    <g stroke="#79837c" stroke-width="4" fill="none" stroke-linecap="round">
-      <path d="M782 660 L782 250"/>
-      <path d="M782 430 L726 372"/><path d="M782 380 L838 320"/><path d="M782 320 L752 268"/>
-      <path d="M726 372 L702 330"/><path d="M838 320 L868 300"/>
+    <g stroke="#7d7263" fill="none" stroke-linecap="round" opacity="0.75">
+      <path d="M330 790 L330 436" stroke-width="5"/>
+      <path d="M330 546 L292 504" stroke-width="3.5"/><path d="M330 506 L372 458" stroke-width="3.5"/>
+      <path d="M330 466 L306 428" stroke-width="3"/>
     </g>
 
     <!-- snow specks -->
     <g fill="#ffffff" opacity="0.85">
-      <circle cx="180" cy="120" r="3"/><circle cx="260" cy="196" r="2.4"/><circle cx="330" cy="96" r="2.8"/>
-      <circle cx="420" cy="168" r="2.2"/><circle cx="520" cy="112" r="3"/><circle cx="600" cy="200" r="2.4"/>
-      <circle cx="660" cy="130" r="2.6"/><circle cx="740" cy="210" r="2.2"/><circle cx="820" cy="150" r="2.8"/>
-      <circle cx="230" cy="566" r="3.2"/><circle cx="360" cy="604" r="2.6"/><circle cx="500" cy="574" r="2.4"/>
-      <circle cx="620" cy="616" r="3"/><circle cx="760" cy="584" r="2.4"/>
+      <circle cx="120" cy="120" r="3"/><circle cx="220" cy="86" r="2.4"/><circle cx="300" cy="150" r="2.8"/>
+      <circle cx="420" cy="110" r="2.2"/><circle cx="500" cy="60" r="3"/><circle cx="580" cy="140" r="2.4"/>
+      <circle cx="660" cy="96" r="2.6"/><circle cx="740" cy="170" r="2.2"/><circle cx="800" cy="120" r="2.8"/>
+      <circle cx="200" cy="670" r="3"/><circle cx="480" cy="700" r="2.4"/><circle cx="700" cy="686" r="2.6"/>
+      <circle cx="390" cy="600" r="2.2"/><circle cx="620" cy="600" r="2.6"/>
     </g>
 
-    <rect x="26" y="30" width="848" height="640" fill="url(#glassSheen)"/>
-    <path d="M40 640 L300 60 L400 60 L140 640 Z" fill="#ffffff" opacity="0.06"/>
+    <rect x="70" y="18" width="760" height="770" fill="url(#glassSheen)"/>
   </g>
 
   <!-- window mullions -->
-  <rect x="0" y="292" width="900" height="22" fill="#1d222a"/>
-  <rect x="0" y="292" width="900" height="5" fill="#2b323c"/>
-  <rect x="586" y="0" width="20" height="706" fill="#1d222a"/>
-  <rect x="0" y="0" width="900" height="20" fill="#1d222a"/>
-  <rect x="0" y="0" width="900" height="5" fill="#2b323c"/>
-  <rect x="806" y="120" width="46" height="72" rx="5" fill="#22262c" stroke="#3b424b" stroke-width="3"/>
-  <rect x="820" y="136" width="18" height="40" rx="3" fill="#151920"/>
+  <rect x="26" y="330" width="848" height="28" fill="#c6c0af"/>
+  <rect x="26" y="330" width="848" height="7" fill="#ded8c7"/>
+  <rect x="26" y="352" width="848" height="7" fill="#a8a294"/>
+  <rect x="790" y="0" width="26" height="812" fill="#c6c0af"/>
+  <rect x="0" y="0" width="900" height="18" fill="#d6d0bf"/>
+
+  <!-- window hardware -->
+  <rect x="46" y="6" width="40" height="74" rx="5" fill="#d8d3c3" stroke="#a9a394" stroke-width="3"/>
+  <rect x="54" y="18" width="24" height="44" rx="4" fill="#8d8878"/>
+  <rect x="816" y="176" width="20" height="54" rx="4" fill="#3f4348"/>
 
   <!-- window sill -->
-  <rect x="0" y="700" width="900" height="26" fill="#20252d"/>
-  <rect x="0" y="700" width="900" height="5" fill="#333a45"/>
+  <rect x="0" y="806" width="900" height="40" fill="#b8b2a2"/>
+  <rect x="0" y="806" width="900" height="7" fill="#d5cfbe"/>
+  <rect x="0" y="840" width="900" height="10" fill="#8f8a7c"/>
 
-  <!-- seat back behind the rider -->
-  <path d="M0 720 L0 1200 L96 1200 L118 960 L150 800 Z" fill="#101318"/>
-  <path d="M0 720 L64 720 L96 940 L74 1200 L0 1200 Z" fill="#1a1f26" opacity="0.85"/>
-  <path d="M0 880 C40 906 70 950 80 1000" fill="none" stroke="#2a313b" stroke-width="4" opacity="0.6"/>
+  <!-- seat back -->
+  <path d="M0 606 C64 640 100 704 108 786 L100 1350 L0 1350 Z" fill="url(#seat)"/>
+  <path d="M0 700 C42 742 62 802 66 872 L60 1350 L0 1350 Z" fill="#1b232c" opacity="0.5"/>
 
-  <!-- ================= rider ================= -->
+  <!-- ================= figure ================= -->
   <g>
-    <!-- torso / hoodie -->
-    <path d="M300 588 C206 594 128 640 92 726 C56 812 42 986 38 1200 L716 1200 C716 1032 700 892 666 792 C634 698 556 630 462 602 C408 588 350 584 300 588 Z" fill="url(#cloth)"/>
-    <!-- hoodie body shading -->
-    <path d="M92 726 C120 810 130 950 120 1200 L38 1200 C42 986 56 812 92 726 Z" fill="#0b0e13" opacity="0.55"/>
-    <path d="M666 792 C700 892 716 1032 716 1200 L660 1200 C654 1020 640 890 612 800 Z" fill="#05070a" opacity="0.5"/>
+    <!-- legs -->
+    <path d="M300 1030 C420 1006 560 1020 660 1080 L764 1350 L300 1350 Z" fill="#14171d"/>
+    <path d="M430 1104 C528 1088 626 1108 704 1154 L748 1350 L430 1350 Z" fill="#1b2029" opacity="0.65"/>
 
-    <!-- right arm (viewer right) holding the phone -->
-    <path d="M520 690 C574 714 612 758 632 808 C652 858 646 900 616 916 C586 932 552 912 538 874 C524 836 514 780 508 736 Z" fill="url(#cloth)"/>
-    <path d="M540 730 C566 776 578 828 578 872" fill="none" stroke="#333a45" stroke-width="4" opacity="0.5"/>
-    <path d="M614 700 C640 742 654 792 652 838" fill="none" stroke="#3b424e" stroke-width="4" opacity="0.35"/>
+    <!-- torso -->
+    <path d="M300 470 C214 478 148 522 112 610 C74 700 58 846 54 1004 L48 1350 L572 1350 C568 1172 548 1022 508 908 C470 800 398 690 330 588 C320 570 310 500 300 470 Z" fill="url(#hoodie)"/>
+    <path d="M300 470 C214 478 148 522 112 610 C74 700 58 846 54 1004 L48 1350 L190 1350 C176 1124 192 902 240 736 Z" fill="#080b10" opacity="0.35"/>
+    <path d="M330 588 C398 690 470 800 508 908 C548 1022 568 1172 572 1350 L486 1350 C482 1180 462 1048 420 952 C386 874 344 776 300 660 Z" fill="#2c323c" opacity="0.3"/>
+
+    <!-- right arm bent up to the phone -->
+    <path d="M392 566 C456 600 508 660 522 726" fill="none" stroke="#171c24" stroke-width="130" stroke-linecap="round"/>
+    <path d="M392 566 C456 600 508 660 522 726" fill="none" stroke="#222935" stroke-width="112" stroke-linecap="round" opacity="0.6"/>
+    <path d="M404 560 C462 594 506 646 520 706" fill="none" stroke="#3a424f" stroke-width="6" opacity="0.38" stroke-linecap="round"/>
+    <path d="M474 690 C500 700 514 714 518 730" fill="none" stroke="#12161c" stroke-width="5" opacity="0.5" stroke-linecap="round"/>
 
     <!-- hood -->
-    <path d="M300 196 C228 202 178 248 158 320 C138 398 146 476 176 548 C202 612 244 654 300 666 C358 654 402 612 428 548 C458 476 466 398 446 320 C426 248 372 202 300 196 Z" fill="url(#hood)"/>
-    <!-- hood rim light from the window -->
-    <path d="M300 196 C250 200 208 228 186 276" fill="none" stroke="#8c9aab" stroke-width="7" opacity="0.4" stroke-linecap="round"/>
-    <path d="M158 320 C142 384 146 452 168 512" fill="none" stroke="#6f7d8e" stroke-width="6" opacity="0.3" stroke-linecap="round"/>
-    <!-- hood front rim -->
-    <path d="M300 262 C252 268 220 308 210 366 C200 426 214 486 246 520" fill="none" stroke="#4b535f" stroke-width="7" opacity="0.45" stroke-linecap="round"/>
+    <path d="M300 108 C244 112 194 144 166 200 C136 260 130 340 146 412 C162 486 196 548 248 586 C294 620 350 622 394 596 C438 570 464 520 470 460 C478 384 462 302 430 238 C402 180 356 122 300 108 Z" fill="url(#hoodie)"/>
+    <path d="M300 108 C240 114 190 152 164 216" fill="none" stroke="#939caa" stroke-width="8" opacity="0.3" stroke-linecap="round"/>
+    <path d="M146 360 C142 430 162 496 202 546" fill="none" stroke="#7c8694" stroke-width="7" opacity="0.24" stroke-linecap="round"/>
+    <path d="M444 190 C474 240 490 302 490 364" fill="none" stroke="#6d7683" stroke-width="6" opacity="0.18" stroke-linecap="round"/>
+    <!-- hood opening -->
+    <path d="M300 190 C246 198 212 248 206 320 C200 392 220 454 262 488 C302 520 348 512 372 478 C398 440 402 378 386 320 C370 262 340 182 300 190 Z" fill="#07090d"/>
 
-    <!-- hood opening shadow -->
-    <path d="M300 258 C252 264 218 306 208 366 C198 430 214 490 248 522 C282 554 326 550 350 518 C376 484 384 418 366 360 C350 306 330 254 300 258 Z" fill="#080a0e"/>
-    <!-- face, backlit and mostly in shadow -->
-    <path d="M298 282 C266 288 246 320 242 364 C238 410 250 448 276 464 C302 480 326 470 338 444 C352 414 352 364 340 330 C330 300 318 278 298 282 Z" fill="#3a2b1e"/>
-    <path d="M298 282 C318 278 330 300 340 330 C352 364 352 414 338 444 C334 452 330 458 324 462 C340 430 342 380 330 342 C322 314 310 290 298 282 Z" fill="#191310" opacity="0.85"/>
-    <path d="M262 316 C250 346 246 388 254 420" fill="none" stroke="#8a6a4a" stroke-width="5" opacity="0.5" stroke-linecap="round"/>
-    <!-- hairline -->
-    <path d="M268 296 C288 308 314 308 334 296 L336 314 C312 324 284 324 264 312 Z" fill="#120f0d"/>
-    <path d="M266 310 C258 338 254 366 258 390 L266 388 C262 364 266 338 276 314 Z" fill="#120f0d" opacity="0.85"/>
-    <!-- eyes: narrow, catching a sliver of window light -->
-    <path d="M254 362 C268 355 284 355 294 362 C282 368 266 368 254 362 Z" fill="#100d0a"/>
-    <path d="M314 360 C328 353 342 353 352 360 C340 366 326 366 314 360 Z" fill="#100d0a"/>
-    <path d="M260 361 C268 358 278 358 286 361" fill="none" stroke="#c8a075" stroke-width="2" opacity="0.5"/>
-    <path d="M320 359 C328 356 338 356 344 359" fill="none" stroke="#c8a075" stroke-width="2" opacity="0.4"/>
+    <!-- face -->
+    <path d="M300 216 C266 220 244 250 236 294 C228 342 236 392 256 424 C274 452 296 466 316 460 C338 452 352 426 358 394 C366 352 360 306 348 270 C338 242 320 214 300 216 Z" fill="url(#skin)"/>
+    <path d="M300 216 C320 214 338 242 348 270 C360 306 366 352 358 394 C352 426 338 452 316 460 C330 440 338 410 340 380 C342 340 336 296 324 266 C316 246 308 226 300 216 Z" fill="#8a5f3f" opacity="0.3"/>
+    <!-- the hood swallows the top of the face in shadow -->
+    <path d="M300 216 C266 220 244 250 236 294 C228 342 236 392 256 424 C274 452 296 466 316 460 C338 452 352 426 358 394 C366 352 360 306 348 270 C338 242 320 214 300 216 Z" fill="url(#faceShade)"/>
+
+    <!-- eyes, lowered toward the phone -->
+    <path d="M256 330 C272 322 290 322 302 331 C288 338 270 338 256 330 Z" fill="#d7c6ab"/>
+    <path d="M310 328 C326 320 344 320 356 329 C342 336 326 336 310 328 Z" fill="#d7c6ab"/>
+    <ellipse cx="280" cy="331" rx="4.4" ry="4.8" fill="#241f1c"/>
+    <ellipse cx="336" cy="329" rx="4.4" ry="4.8" fill="#241f1c"/>
+    <path d="M258 329 C272 322 289 322 301 329" fill="none" stroke="#17110e" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M311 327 C325 320 342 320 355 327" fill="none" stroke="#17110e" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M254 328 C271 319 291 319 304 328 L302 337 C288 331 270 331 256 335 Z" fill="#191310" opacity="0.36"/>
+    <path d="M308 326 C325 317 346 317 359 326 L353 335 C339 329 323 329 310 335 Z" fill="#191310" opacity="0.36"/>
+    <!-- nose -->
+    <path d="M300 348 C305 360 305 372 300 380" fill="none" stroke="#8a5f3f" stroke-width="7" opacity="0.22" stroke-linecap="round"/>
+
     <!-- mask -->
-    <path d="M244 404 C262 396 288 394 310 400 C334 406 350 418 354 438 C358 458 348 478 330 486 C310 494 284 490 268 480 C250 468 240 448 240 430 C240 420 241 410 244 404 Z" fill="#080a0e"/>
-    <path d="M244 404 C262 396 288 394 310 400" fill="none" stroke="#242a33" stroke-width="3" opacity="0.6"/>
-    <path d="M446 320 C462 386 462 456 438 522" fill="none" stroke="#5d6878" stroke-width="5" opacity="0.22" stroke-linecap="round"/>
-    <path d="M300 420 C318 424 334 432 344 444" fill="none" stroke="#151a21" stroke-width="3" opacity="0.8"/>
-    <!-- collar -->
-    <path d="M256 486 C278 512 330 516 356 492 L376 560 C336 590 276 586 244 556 Z" fill="#070910"/>
+    <path d="M246 392 C268 382 296 380 318 388 C342 396 358 414 360 434 C362 458 350 474 330 482 C306 492 280 486 262 474 C246 462 236 442 238 420 C239 406 242 400 246 392 Z" fill="#080a0e"/>
+    <path d="M246 392 C268 382 296 380 318 388" fill="none" stroke="#262c35" stroke-width="3.5" opacity="0.7"/>
+    <path d="M270 468 C292 478 316 478 338 466" fill="none" stroke="#181d24" stroke-width="3" opacity="0.55"/>
+
+    <!-- collar / neck shadow -->
+    <path d="M262 488 C290 516 342 518 370 492 L394 566 C346 600 276 596 240 562 Z" fill="#070910"/>
+
     <!-- drawstrings -->
-    <path d="M300 556 C296 606 292 650 288 692" fill="none" stroke="#3d444f" stroke-width="5" stroke-linecap="round"/>
-    <path d="M348 560 C356 606 362 648 366 686" fill="none" stroke="#3d444f" stroke-width="5" stroke-linecap="round"/>
-    <rect x="282" y="688" width="11" height="22" rx="3" fill="#5b636f"/>
-    <rect x="361" y="682" width="11" height="22" rx="3" fill="#5b636f"/>
+    <path d="M314 544 C308 600 302 654 296 700" fill="none" stroke="#3d444f" stroke-width="5" stroke-linecap="round"/>
+    <path d="M368 548 C376 600 382 650 386 692" fill="none" stroke="#3d444f" stroke-width="5" stroke-linecap="round"/>
+    <rect x="290" y="696" width="12" height="24" rx="3" fill="#5b636f"/>
+    <rect x="381" y="688" width="12" height="24" rx="3" fill="#5b636f"/>
+
     <!-- hoodie folds -->
-    <path d="M120 790 C200 848 300 872 400 866" fill="none" stroke="#2d343e" stroke-width="5" opacity="0.55"/>
-    <path d="M104 960 C230 1010 400 1020 560 972" fill="none" stroke="#2d343e" stroke-width="5" opacity="0.45"/>
-    <path d="M180 1120 C300 1160 470 1160 640 1110" fill="none" stroke="#2d343e" stroke-width="6" opacity="0.35"/>
-    <!-- pocket -->
-    <path d="M196 1010 C260 1046 420 1052 520 1010 L534 1120 C420 1160 280 1154 188 1114 Z" fill="#0d1016" opacity="0.7"/>
+    <path d="M116 760 C206 820 318 844 428 834" fill="none" stroke="#2d343e" stroke-width="6" opacity="0.5"/>
+    <path d="M96 940 C216 996 378 1004 498 960" fill="none" stroke="#2d343e" stroke-width="6" opacity="0.4"/>
+    <path d="M146 1160 C276 1204 438 1204 558 1156" fill="none" stroke="#2d343e" stroke-width="6" opacity="0.28"/>
 
-    <!-- right hand + phone -->
-    <g transform="rotate(-15 642 838)">
-      <rect x="612" y="766" width="60" height="126" rx="11" fill="#080a0e" stroke="#2e3540" stroke-width="3"/>
-      <rect x="618" y="774" width="48" height="110" rx="7" fill="#2b3947"/>
-      <rect x="618" y="774" width="48" height="110" rx="7" fill="url(#phoneGlow)"/>
-      <rect x="626" y="788" width="32" height="4" rx="2" fill="#9dc8ee" opacity="0.75"/>
-      <rect x="626" y="800" width="24" height="4" rx="2" fill="#9dc8ee" opacity="0.45"/>
-      <rect x="626" y="812" width="28" height="4" rx="2" fill="#9dc8ee" opacity="0.35"/>
-      <rect x="626" y="824" width="20" height="4" rx="2" fill="#9dc8ee" opacity="0.28"/>
-    </g>
-    <g fill="url(#skin)">
-      <path d="M612 858 C636 850 662 858 670 874 C676 886 666 896 652 894 C634 892 616 878 608 868 Z"/>
-      <path d="M608 886 C630 878 654 886 662 900 C668 912 658 922 644 920 C628 918 612 904 604 894 Z"/>
-      <path d="M600 914 C620 908 642 916 648 928 C654 940 644 950 630 948 C616 946 600 932 596 924 Z"/>
-      <path d="M590 840 C610 828 634 832 642 846 C648 858 638 868 626 866 C612 864 594 852 588 846 Z"/>
-    </g>
-    <path d="M612 858 C636 850 662 858 670 874" fill="none" stroke="#b6d3ee" stroke-width="3" opacity="0.5"/>
-
-    <!-- left arm resting toward the newspaper -->
-    <path d="M238 780 C186 858 182 944 248 1000" fill="none" stroke="#14171d" stroke-width="106" stroke-linecap="round"/>
-    <path d="M196 802 C168 864 166 928 216 976" fill="none" stroke="#3a424e" stroke-width="7" opacity="0.4" stroke-linecap="round"/>
+    <!-- left arm toward the newspaper -->
+    <path d="M206 806 C172 890 182 968 236 1014 C290 1060 366 1062 410 1028 C450 996 450 942 424 904 C396 864 330 838 268 822 Z" fill="url(#hoodie)"/>
+    <path d="M232 890 C290 934 366 948 426 930" fill="none" stroke="#333a45" stroke-width="5" opacity="0.45"/>
+    <path d="M216 976 C278 1018 354 1028 418 1008" fill="none" stroke="#3b424e" stroke-width="4" opacity="0.3"/>
 
     <!-- newspaper -->
-    <path d="M400 940 C520 906 700 890 892 878 L892 946 C700 954 520 970 400 1002 Z" fill="#05070a" opacity="0.45"/>
-    <g transform="rotate(-4 620 1080)">
-      <path d="M380 946 L892 884 L900 1200 L392 1200 Z" fill="url(#paper)"/>
-      <path d="M380 946 L892 884 L894 914 L384 978 Z" fill="#e9e3d4"/>
-      <path d="M380 946 L384 978 L392 1200 Z" fill="#c9c3b4" opacity="0.5"/>
-      <path d="M404 990 L888 932" fill="none" stroke="#b7b1a3" stroke-width="3"/>
-      <path d="M406 1188 L894 1128" fill="none" stroke="#b7b1a3" stroke-width="3"/>
-      <rect x="414" y="1002" width="152" height="13" rx="2" fill="#5b584f"/>
-      <rect x="414" y="1026" width="196" height="10" rx="2" fill="#7b776d"/>
-      <rect x="414" y="1044" width="174" height="10" rx="2" fill="#7b776d"/>
-      <rect x="414" y="1062" width="200" height="10" rx="2" fill="#8a867b"/>
-      <rect x="700" y="1002" width="176" height="126" fill="#8d897f"/>
-      <rect x="712" y="1014" width="152" height="102" fill="#6d6a61"/>
-      <g fill="#8a867b">
-        <rect x="414" y="1096" width="118" height="7"/><rect x="414" y="1112" width="118" height="7"/>
-        <rect x="414" y="1128" width="118" height="7"/><rect x="414" y="1144" width="118" height="7"/>
-        <rect x="414" y="1160" width="118" height="7"/><rect x="414" y="1176" width="118" height="7"/>
-        <rect x="548" y="1096" width="118" height="7"/><rect x="548" y="1112" width="118" height="7"/>
-        <rect x="548" y="1128" width="118" height="7"/><rect x="548" y="1144" width="118" height="7"/>
-        <rect x="548" y="1160" width="118" height="7"/><rect x="548" y="1176" width="118" height="7"/>
-        <rect x="686" y="1148" width="190" height="7"/><rect x="686" y="1164" width="190" height="7"/>
-        <rect x="686" y="1180" width="130" height="7"/>
+    <g transform="translate(330 880) rotate(-17.5)">
+      <rect x="0" y="0" width="600" height="560" fill="url(#paper)"/>
+      <rect x="0" y="0" width="600" height="30" fill="#efeade"/>
+      <rect x="0" y="0" width="18" height="560" fill="#c9c3b2" opacity="0.55"/>
+      <rect x="20" y="44" width="560" height="4" fill="#b6b0a0"/>
+      <rect x="20" y="58" width="132" height="13" rx="2" fill="#55524a"/>
+      <rect x="20" y="80" width="176" height="9" rx="2" fill="#787469"/>
+      <rect x="20" y="96" width="152" height="9" rx="2" fill="#787469"/>
+      <rect x="20" y="112" width="180" height="9" rx="2" fill="#8a867a"/>
+      <rect x="336" y="52" width="244" height="150" fill="#8b877c"/>
+      <rect x="348" y="64" width="220" height="126" fill="#6b6860"/>
+      <g fill="#8a867a">
+        <rect x="22" y="150" width="128" height="7"/><rect x="22" y="166" width="128" height="7"/>
+        <rect x="22" y="182" width="128" height="7"/><rect x="22" y="198" width="128" height="7"/>
+        <rect x="22" y="214" width="128" height="7"/><rect x="22" y="230" width="128" height="7"/>
+        <rect x="22" y="246" width="128" height="7"/><rect x="22" y="262" width="128" height="7"/>
+        <rect x="166" y="150" width="128" height="7"/><rect x="166" y="166" width="128" height="7"/>
+        <rect x="166" y="182" width="128" height="7"/><rect x="166" y="198" width="128" height="7"/>
+        <rect x="166" y="214" width="128" height="7"/><rect x="166" y="230" width="128" height="7"/>
+        <rect x="166" y="246" width="128" height="7"/><rect x="166" y="262" width="128" height="7"/>
+        <rect x="336" y="230" width="244" height="7"/><rect x="336" y="246" width="244" height="7"/>
+        <rect x="336" y="262" width="244" height="7"/><rect x="336" y="278" width="180" height="7"/>
+        <rect x="22" y="300" width="128" height="7"/><rect x="22" y="316" width="128" height="7"/>
+        <rect x="22" y="332" width="128" height="7"/><rect x="22" y="348" width="128" height="7"/>
+        <rect x="22" y="364" width="128" height="7"/><rect x="22" y="380" width="128" height="7"/>
+        <rect x="166" y="300" width="128" height="7"/><rect x="166" y="316" width="128" height="7"/>
+        <rect x="166" y="332" width="128" height="7"/><rect x="166" y="348" width="128" height="7"/>
+        <rect x="166" y="364" width="128" height="7"/><rect x="166" y="380" width="128" height="7"/>
+        <rect x="336" y="300" width="244" height="7"/><rect x="336" y="316" width="244" height="7"/>
+        <rect x="336" y="332" width="244" height="7"/><rect x="336" y="348" width="244" height="7"/>
+        <rect x="336" y="364" width="244" height="7"/><rect x="336" y="380" width="200" height="7"/>
+        <rect x="22" y="418" width="128" height="7"/><rect x="22" y="434" width="128" height="7"/>
+        <rect x="22" y="450" width="128" height="7"/><rect x="22" y="466" width="128" height="7"/>
+        <rect x="166" y="418" width="128" height="7"/><rect x="166" y="434" width="128" height="7"/>
+        <rect x="166" y="450" width="128" height="7"/><rect x="166" y="466" width="128" height="7"/>
+        <rect x="336" y="418" width="244" height="7"/><rect x="336" y="434" width="244" height="7"/>
+        <rect x="336" y="450" width="244" height="7"/><rect x="336" y="466" width="244" height="7"/>
       </g>
-      <path d="M640 978 L660 1200" fill="none" stroke="#ffffff" stroke-width="7" opacity="0.3"/>
-      <path d="M640 978 L660 1200" fill="none" stroke="#9c9689" stroke-width="2" opacity="0.45"/>
+      <rect x="0" y="0" width="600" height="560" fill="none" stroke="#b9b3a2" stroke-width="3"/>
+      <path d="M300 8 L300 560" fill="none" stroke="#ffffff" stroke-width="7" opacity="0.35"/>
+      <path d="M300 8 L300 560" fill="none" stroke="#9c9689" stroke-width="2" opacity="0.4"/>
     </g>
 
-    <!-- hand gripping the newspaper edge -->
-    <g transform="rotate(-8 330 1014)">
-      <path d="M300 960 C324 948 348 956 356 976 C364 996 354 1022 336 1032 C316 1042 296 1032 290 1012 Z" fill="url(#skin)"/>
-      <g fill="url(#skin)" stroke="#8b5f40" stroke-width="1.4">
-        <rect x="338" y="960" width="46" height="15" rx="7.5"/>
-        <rect x="344" y="982" width="50" height="15" rx="7.5"/>
-        <rect x="342" y="1004" width="46" height="15" rx="7.5"/>
-        <rect x="334" y="1026" width="40" height="14" rx="7"/>
+    <!-- left hand gripping the paper edge -->
+    <g transform="rotate(-17.5 356 892)">
+      <path d="M330 850 C348 838 372 842 382 858 C390 872 384 894 368 902 C352 910 334 902 328 886 Z" fill="url(#skin)"/>
+      <g fill="url(#skin)" stroke="#a5764f" stroke-width="1.4">
+        <path d="M354 846 C374 842 391 850 391 862 C391 872 375 877 358 872 Z"/>
+        <path d="M356 868 C376 864 393 872 393 884 C393 894 377 899 360 894 Z"/>
+        <path d="M354 890 C372 886 389 894 389 905 C389 915 373 920 356 915 Z"/>
       </g>
-      <path d="M300 960 C324 948 348 956 356 976" fill="none" stroke="#f2cda8" stroke-width="3" opacity="0.35"/>
+      <path d="M330 850 C348 838 372 842 382 858" fill="none" stroke="#f2d2b0" stroke-width="3" opacity="0.32"/>
+    </g>
+
+    <!-- phone -->
+    <g transform="rotate(-38 470 726)">
+      <rect x="450" y="662" width="44" height="108" rx="9" fill="#07090d" stroke="#313842" stroke-width="3"/>
+      <rect x="455" y="668" width="34" height="96" rx="6" fill="#31404e"/>
+      <rect x="455" y="668" width="34" height="96" rx="6" fill="#a9cbe6" opacity="0.18"/>
+      <rect x="461" y="680" width="22" height="4" rx="2" fill="#a8c8e2" opacity="0.55"/>
+      <rect x="461" y="690" width="15" height="4" rx="2" fill="#a8c8e2" opacity="0.4"/>
+      <rect x="461" y="700" width="19" height="4" rx="2" fill="#a8c8e2" opacity="0.3"/>
+    </g>
+
+    <!-- right hand gripping the phone -->
+    <g transform="rotate(-38 470 726)">
+      <path d="M434 736 C438 718 454 708 472 710 C492 712 506 728 506 748 C506 770 490 786 470 786 C450 786 432 770 430 750 Z" fill="url(#skin)"/>
+      <g fill="none" stroke="#a5764f" stroke-width="2.2" opacity="0.5">
+        <path d="M434 742 C448 738 464 738 478 742"/>
+        <path d="M432 758 C446 754 464 754 478 758"/>
+        <path d="M434 772 C448 769 464 769 478 772"/>
+      </g>
+      <path d="M446 722 C458 712 476 716 483 730 C488 742 479 751 466 749 C453 747 443 736 441 730 Z" fill="url(#skin)" stroke="#a5764f" stroke-width="1.6"/>
+      <path d="M434 736 C438 718 454 708 472 710" fill="none" stroke="#f2d2b0" stroke-width="3" opacity="0.32"/>
     </g>
   </g>
 
   <!-- atmosphere -->
-  <rect x="700" y="0" width="200" height="1200" fill="#0b0d12" opacity="0.16"/>
-  <rect width="900" height="1200" fill="url(#vignette)"/>
-  <rect width="900" height="1200" filter="url(#grain)" opacity="0.05"/>
+  <rect x="0" y="0" width="900" height="1350" fill="url(#vignette)"/>
+  <rect x="0" y="0" width="900" height="1350" filter="url(#grain)" opacity="0.045"/>
 </svg>
