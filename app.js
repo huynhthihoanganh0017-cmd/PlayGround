@@ -820,7 +820,10 @@
     if (chapterImageRequested) return;
     chapterImageRequested = true;
     const probe = new Image();
-    probe.onload = () => { chapterTwoImage.src = CHAPTER_IMAGE_PRIMARY; };
+    probe.onload = () => {
+      chapterTwoImage.src = CHAPTER_IMAGE_PRIMARY;
+      chapterTwoScreen.style.setProperty('--chapter-bg', `url('${CHAPTER_IMAGE_PRIMARY}')`);
+    };
     probe.onerror = () => { chapterTwoImage.src = CHAPTER_IMAGE_FALLBACK; };
     probe.src = CHAPTER_IMAGE_PRIMARY;
   }
