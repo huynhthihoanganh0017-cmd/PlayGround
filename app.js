@@ -542,8 +542,22 @@
   const chaseBriefScreen = $('#chaseBriefScreen');
   const chaseBriefText = $('#chaseBriefText .departure-text-inner');
   const buildEndScreen = $('#buildEndScreen');
+  const busScreen = $('#busScreen');
+  const busSkip = $('#busSkip');
+  const busSkipCount = $('#busSkipCount');
+  const chapterTwoScreen = $('#chapterTwoScreen');
+  const chapterTwoImage = $('#chapterTwoImage');
+  const callScreen = $('#callScreen');
+  const callStatus = $('#callStatus');
+  const callTimer = $('#callTimer');
+  const callDialogue = $('#callDialogue');
+  const callNext = $('#callNext');
   const ROOM_IMAGE_PRIMARY = 'assets/room-after-letter.jpg';
   const ROOM_IMAGE_FALLBACK = 'assets/lawyer-cutscene.jpg';
+  // Ảnh gốc người dùng gửi: đặt tệp vào assets/chapter-2-call.jpg, bản build sẽ tự dùng ảnh đó.
+  const CHAPTER_IMAGE_PRIMARY = 'assets/chapter-2-call.jpg';
+  const CHAPTER_IMAGE_FALLBACK = 'assets/chapter-2-call.svg';
+  const BUS_SECONDS = 9;
   const CHASE_BRIEF_TEXT = 'Cut tất cả mọi thứ bạn đã làm khắp nhà bạn. Và giờ hãy chạy nhanh trước thời gian đếm ngược kết thúc, kết thúc xe không chở bạn nữa và thua.';
   const TAXI_LINES = [
     {speaker: 'Bạn', line: 'Có kẻ theo dõi tôi.'},
@@ -568,6 +582,16 @@
   let briefRun = 0;
   let briefReady = false;
   let roomImageRequested = false;
+  let busTimers = [];
+  let busInterval = null;
+  let busSkipRemaining = BUS_SECONDS;
+  let chapterTwoTimers = [];
+  let chapterTwoReady = false;
+  let chapterImageRequested = false;
+  let callTimers = [];
+  let callInterval = null;
+  let callReady = false;
+  let callSeconds = 0;
 
   function clearRoomTimers() {
     if (skipInterval) { window.clearInterval(skipInterval); skipInterval = null; }
@@ -593,6 +617,23 @@
   function clearBriefTimers() {
     briefTimers.forEach(id => window.clearTimeout(id));
     briefTimers = [];
+  }
+
+  function clearBusTimers() {
+    if (busInterval) { window.clearInterval(busInterval); busInterval = null; }
+    busTimers.forEach(id => window.clearTimeout(id));
+    busTimers = [];
+  }
+
+  function clearChapterTimers() {
+    chapterTwoTimers.forEach(id => window.clearTimeout(id));
+    chapterTwoTimers = [];
+  }
+
+  function clearCallTimers() {
+    if (callInterval) { window.clearInterval(callInterval); callInterval = null; }
+    callTimers.forEach(id => window.clearTimeout(id));
+    callTimers = [];
   }
 
   function prepareRoomImage() {
@@ -771,7 +812,139 @@
       showTaxiLine(taxiLineIndex);
       return;
     }
-    openChaseBrief();
+    openBusCutscene();
+  }
+
+  /* ---------- Chapter 2 · the hooded passenger boards the last bus ---------- */
+  function prepareChapterImage() {
+    if (chapterImageRequested) return;
+    chapterImageRequested = true;
+    const probe = new Image();
+    probe.onload = () => { chapterTwoImage.src = CHAPTER_IMAGE_PRIMARY; };
+    probe.onerror = () => { chapterTwoImage.src = CHAPTER_IMAGE_FALLBACK; };
+    probe.src = CHAPTER_IMAGE_PRIMARY;
+  }
+
+  function openBusCutscene() {
+    clearTaxiTimers();
+    taxiReady = false;
+    taxiDialogue.classList.remove('is-visible');
+    taxiScreen.classList.add('is-hidden');
+    setGameplayHud(false);
+    currentChapter = 'Chương 2 · Chuyến buýt cuối';
+
+    clearBusTimers();
+    busScreen.classList.add('is-hidden');
+    busScreen.classList.remove('is-playing');
+    void busScreen.offsetWidth;
+    busScreen.classList.remove('is-hidden');
+    busScreen.classList.add('is-playing');
+
+    busSkipRemaining = BUS_SECONDS;
+    busSkipCount.textContent = String(busSkipRemaining);
+    busInterval = window.setInterval(() => {
+      busSkipRemaining = Math.max(0, busSkipRemaining - 1);
+      busSkipCount.textContent = String(busSkipRemaining);
+    }, 1000);
+    busTimers.push(window.setTimeout(openChapterTwoScene, 9500));
+  }
+
+  function finishBusCutscene() {
+    if (busScreen.classList.contains('is-hidden')) return;
+    openChapterTwoScene();
+  }
+
+  function openChapterTwoScene() {
+    clearBusTimers();
+    busScreen.classList.add('is-hidden');
+    busScreen.classList.remove('is-playing');
+    prepareChapterImage();
+
+    clearChapterTimers();
+    chapterTwoReady = false;
+    chapterTwoScreen.classList.remove('is-ready', 'is-hidden');
+    setGameplayHud(false);
+    currentChapter = 'Chương 2: Tiệm cà phê của ông: Về trễ.';
+    chapterTwoTimers.push(window.setTimeout(() => {
+      chapterTwoReady = true;
+      chapterTwoScreen.classList.add('is-ready');
+    }, 1400));
+  }
+
+  function advanceChapterTwo() {
+    if (chapterTwoScreen.classList.contains('is-hidden')) return;
+    if (!chapterTwoReady) {
+      chapterTwoReady = true;
+      chapterTwoScreen.classList.add('is-ready');
+      return;
+    }
+    clearChapterTimers();
+    chapterTwoScreen.classList.add('is-hidden');
+    chapterTwoScreen.classList.remove('is-ready');
+    openCallScene();
+  }
+
+  function formatCallTime(total) {
+    const minutes = String(Math.floor(total / 60)).padStart(2, '0');
+    const seconds = String(total % 60).padStart(2, '0');
+    return `${minutes}:${seconds}`;
+  }
+
+  function openCallScene() {
+    clearCallTimers();
+    callReady = false;
+    callSeconds = 0;
+    callStatus.textContent = 'Cuộc gọi đến';
+    callTimer.textContent = '00:00';
+    callNext.textContent = 'Nhấp để kết thúc cuộc gọi ▸';
+    callDialogue.classList.remove('is-visible');
+    callScreen.classList.remove('is-ended', 'is-hidden');
+    setGameplayHud(false);
+    currentChapter = 'Chương 2 · Cuộc gọi';
+
+    callTimers.push(window.setTimeout(() => { callStatus.textContent = 'Đang kết nối…'; }, 900));
+    callTimers.push(window.setTimeout(() => {
+      callStatus.textContent = 'Đang gọi';
+      callInterval = window.setInterval(() => {
+        callSeconds += 1;
+        callTimer.textContent = formatCallTime(callSeconds);
+      }, 1000);
+    }, 1900));
+    callTimers.push(window.setTimeout(() => {
+      callDialogue.classList.add('is-visible');
+      callReady = true;
+    }, 2600));
+  }
+
+  function advanceCallScene() {
+    if (callScreen.classList.contains('is-hidden')) return;
+    if (!callReady) {
+      callReady = true;
+      callStatus.textContent = 'Đang gọi';
+      callDialogue.classList.add('is-visible');
+      return;
+    }
+    endCall();
+  }
+
+  function endCall() {
+    if (callScreen.classList.contains('is-hidden')) return;
+    clearCallTimers();
+    callReady = false;
+    callScreen.classList.add('is-ended');
+    callStatus.textContent = 'Cuộc gọi đã kết thúc';
+    callDialogue.classList.remove('is-visible');
+    callTimers.push(window.setTimeout(openBuildEnd, 1200));
+  }
+
+  function openBuildEnd() {
+    clearCallTimers();
+    callDialogue.classList.remove('is-visible');
+    callScreen.classList.add('is-hidden');
+    callScreen.classList.remove('is-ended');
+    setGameplayHud(false);
+    buildEndScreen.classList.remove('is-hidden');
+    currentChapter = 'Hết bản dựng hiện tại';
   }
 
   function openChaseBrief() {
@@ -821,8 +994,7 @@
     clearBriefTimers();
     chaseBriefScreen.classList.add('is-hidden');
     chaseBriefScreen.classList.remove('is-ready');
-    buildEndScreen.classList.remove('is-hidden');
-    currentChapter = 'Hết bản dựng hiện tại';
+    openBuildEnd();
   }
 
   function resetStoryScenes() {
@@ -871,6 +1043,26 @@
 
     homeRoomScreen.classList.add('is-hidden');
     buildEndScreen.classList.add('is-hidden');
+
+    clearBusTimers();
+    busSkipRemaining = BUS_SECONDS;
+    busSkipCount.textContent = String(BUS_SECONDS);
+    busScreen.classList.add('is-hidden');
+    busScreen.classList.remove('is-playing');
+
+    clearChapterTimers();
+    chapterTwoReady = false;
+    chapterTwoScreen.classList.add('is-hidden');
+    chapterTwoScreen.classList.remove('is-ready');
+
+    clearCallTimers();
+    callReady = false;
+    callSeconds = 0;
+    callStatus.textContent = 'Cuộc gọi đến';
+    callTimer.textContent = '00:00';
+    callDialogue.classList.remove('is-visible');
+    callScreen.classList.add('is-hidden');
+    callScreen.classList.remove('is-ended');
   }
 
   function newGame() {
@@ -990,6 +1182,24 @@
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       advanceChaseBrief();
+    }
+  });
+  busSkip.addEventListener('click', event => {
+    event.stopPropagation();
+    finishBusCutscene();
+  });
+  chapterTwoScreen.addEventListener('click', advanceChapterTwo);
+  chapterTwoScreen.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      advanceChapterTwo();
+    }
+  });
+  callScreen.addEventListener('click', advanceCallScene);
+  callScreen.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      advanceCallScene();
     }
   });
   buildEndScreen.addEventListener('click', returnToTitle);
