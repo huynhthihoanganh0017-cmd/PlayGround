@@ -554,8 +554,8 @@
   const callNext = $('#callNext');
   const ROOM_IMAGE_PRIMARY = 'assets/room-after-letter.jpg';
   const ROOM_IMAGE_FALLBACK = 'assets/lawyer-cutscene.jpg';
-  // Ảnh gốc người dùng gửi: đặt tệp vào assets/chapter-2-call.jpg, bản build sẽ tự dùng ảnh đó.
-  const CHAPTER_IMAGE_PRIMARY = 'assets/chapter-2-call.jpg';
+  // Ảnh người dùng gửi cho cảnh sau khi lên xe buýt.
+  const CHAPTER_IMAGE_PRIMARY = 'assets/chapter-2-scene.jpg';
   const CHAPTER_IMAGE_FALLBACK = 'assets/chapter-2-call.svg';
   const BUS_SECONDS = 9;
   const CHASE_BRIEF_TEXT = 'Cut tất cả mọi thứ bạn đã làm khắp nhà bạn. Và giờ hãy chạy nhanh trước thời gian đếm ngược kết thúc, kết thúc xe không chở bạn nữa và thua.';
