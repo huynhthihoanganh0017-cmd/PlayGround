@@ -495,6 +495,50 @@
       <p class="scene-prompt">Nhấp để trở về màn hình bắt đầu</p>
     </section>
 
+    <section class="fork-screen is-hidden" id="forkScreen" aria-label="Hành trình ngã ba sương đỏ">
+      <div class="fork-world" id="forkWorld">
+        <div class="fork-backdrop" id="forkBackdrop" aria-hidden="true"></div>
+        <div class="fork-stage" id="forkStage">
+          <div class="fork-canvas" id="forkCanvas">
+            <img class="fork-photo" id="forkPhoto" alt="" draggable="false">
+            <div class="fork-hotspots" id="forkHotspots"></div>
+          </div>
+        </div>
+        <div class="fork-vignette" aria-hidden="true"></div>
+      </div>
+
+      <div class="fork-end-card is-hidden" id="forkEndCard" role="status">
+        <p>Chương 2: Tiệm cà phê của ông: Về trễ. Kết thúc.</p>
+      </div>
+
+      <div class="fork-call-chip is-hidden" id="forkCallChip" aria-hidden="true">
+        <span class="fork-call-icon">
+          <svg viewBox="0 0 24 24"><path d="M6.6 3.8 9 3.2l2.1 4.5-1.6 1.7a13.4 13.4 0 0 0 5.1 5.1l1.7-1.6 4.5 2.1-.6 2.4c-.3 1.2-1.4 2-2.6 1.8C10.6 17.9 6.1 13.4 4.8 6.4c-.2-1.2.6-2.3 1.8-2.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="fork-call-copy"><small>Cuộc gọi đến</small><strong id="forkCallStatus">Đang kết nối…</strong></span>
+        <span class="fork-call-wave"><i></i><i></i><i></i><i></i></span>
+      </div>
+
+      <div class="story-dialogue fork-dialogue" id="forkDialogue" role="dialog" aria-live="polite">
+        <div class="story-dialogue-copy">
+          <span class="story-speaker" id="forkSpeaker"></span>
+          <p id="forkLine"></p>
+          <small class="story-next" id="forkNext">Nhấp để tiếp tục ▸</small>
+        </div>
+      </div>
+
+      <p class="fork-prompt" id="forkPrompt" aria-live="polite"></p>
+      <div class="fork-mist" id="forkMist" aria-hidden="true"></div>
+
+      <div class="fork-death is-hidden" id="forkDeath" role="status" aria-live="assertive">
+        <p>Bạn đã chết.</p>
+      </div>
+
+      <div class="fork-final is-hidden" id="forkFinal" role="status" aria-live="polite">
+        <p>Xém chết.</p>
+      </div>
+    </section>
+
     <div class="game-hud is-hidden" id="gameHud" aria-label="Điều khiển trò chơi">
       <button class="hud-button" id="hudMenuButton" aria-label="Mở menu tổng hợp" title="Menu">
         <span class="hud-bar"></span><span class="hud-bar"></span><span class="hud-bar"></span>
@@ -512,5 +556,6 @@
   </main>
   <script type="module" src="street-scene.js"></script>
   <script src="app.js"></script>
+  <script src="fork-scenes.js"></script>
 </body>
 </html>

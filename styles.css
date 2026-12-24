@@ -413,3 +413,122 @@
   .bus-caption{top:calc(50% + 26.47vw + 14px);bottom:auto;white-space:normal;line-height:1.6}
   .bus-skip{top:calc(50% - 26.47vw - 56px);right:16px}
 }
+
+/* ---------- After the call: the red-mist crossroads ---------- */
+.fork-screen{position:absolute;inset:0;z-index:40;overflow:hidden;background:#070406;color:#f6ead5;isolation:isolate;animation:fadeIn .75s ease both;-webkit-tap-highlight-color:transparent}
+.fork-world{position:absolute;inset:0;overflow:hidden;background:#070406;transform-origin:center bottom}
+.fork-backdrop{position:absolute;inset:-7%;background-image:var(--fork-bg,url("assets/after-call-alley.jpg"));background-position:center;background-size:cover;background-repeat:no-repeat;filter:blur(34px) brightness(.34) saturate(.84);transform:scale(1.1);opacity:.96}
+.fork-backdrop:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 16%,rgba(6,1,4,.52) 66%,rgba(3,1,2,.92) 100%),linear-gradient(180deg,rgba(10,2,5,.34),transparent 32%,rgba(6,1,4,.5) 72%,rgba(3,1,2,.84) 100%)}
+.fork-stage{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fork-canvas{position:relative;flex:none;overflow:hidden;background:#0a0406;line-height:0;box-shadow:0 0 0 1px rgba(238,194,143,.16),0 32px 95px rgba(0,0,0,.7)}
+.fork-photo{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.fork-vignette{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 47%,transparent 46%,rgba(8,1,4,.28) 82%,rgba(4,1,2,.62) 100%);box-shadow:inset 0 0 130px rgba(0,0,0,.46)}
+.fork-hotspots{position:absolute;inset:0;z-index:12;pointer-events:none}
+.fork-hotspot{position:absolute;z-index:1;margin:0;padding:0;border:0;background:transparent;color:#ffe19a;font:inherit;line-height:1.2;cursor:pointer;pointer-events:auto;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
+.fork-hotspot:focus-visible{outline:2px solid #ffe19a;outline-offset:4px}
+.fork-hotspot:disabled{cursor:default}
+
+.fork-arrow{width:clamp(44px,5.4vw,76px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 8px 18px rgba(25,1,4,.72));animation:forkArrowBreathe 2.5s ease-in-out infinite;transition:transform .18s ease,filter .18s ease}
+.fork-arrow svg{display:block;width:100%;height:100%;overflow:visible;transform:rotate(var(--turn,0deg));transition:transform .18s ease}
+.fork-arrow:hover{transform:translate(-50%,-50%) scale(1.13);filter:drop-shadow(0 0 17px rgba(255,211,122,.68))}
+.fork-arrow:hover svg{transform:rotate(var(--turn,0deg)) scale(1.04)}
+.fork-arrow:active{transform:translate(-50%,-50%) scale(.95)}
+
+.fork-box-hotspot{left:17.8%;top:51.8%;width:43.2%;height:17.6%;transform:none;border:2px solid rgba(255,224,150,.78);border-radius:8px;background:rgba(255,211,117,.055);box-shadow:0 0 0 1px rgba(26,5,8,.72),0 0 26px rgba(255,205,106,.4),inset 0 0 22px rgba(255,213,126,.09);animation:forkBoxPulse 2.1s ease-in-out infinite;transition:background .2s,border-color .2s,box-shadow .2s}
+.fork-box-hotspot:hover{background:rgba(255,211,117,.16);border-color:#ffebbb;box-shadow:0 0 0 1px rgba(26,5,8,.72),0 0 38px rgba(255,211,122,.72),inset 0 0 24px rgba(255,224,164,.2)}
+.fork-box-hotspot:active{box-shadow:0 0 0 1px rgba(26,5,8,.72),0 0 22px rgba(255,211,122,.5)}
+
+.fork-carriage{transform:none;top:1.6%;border:1px solid rgba(255,222,158,.46);border-radius:12px;background:rgba(255,211,125,.025);transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+.fork-carriage[data-carriage="red"]{left:29.6%;width:11.8%;height:48.5%}
+.fork-carriage[data-carriage="white"]{left:55.6%;width:11.8%;height:49.5%}
+.fork-carriage:not(.is-picked):before{content:"";position:absolute;inset:-4px;border:1.5px dashed rgba(255,227,166,.56);border-radius:15px;pointer-events:none;animation:forkCarriageHint 2.4s ease-in-out infinite}
+.fork-carriage:not(:disabled):hover{transform:translateY(-3px);border-color:#ffe9b2;background:rgba(255,216,134,.13);box-shadow:0 0 30px rgba(255,208,112,.55)}
+.fork-carriage.is-picked{border-color:#ffe092;background:rgba(255,215,130,.15);box-shadow:0 0 0 2px rgba(39,8,11,.78),0 0 32px rgba(255,207,108,.68)}
+.fork-carriage.is-picked:before{display:none}
+.fork-picked-mark{position:absolute;z-index:3;top:-10px;right:-9px;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#ffd35a;color:#2a1011;font:700 13px var(--sans);line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.5);animation:forkPickPop .35s cubic-bezier(.2,1.5,.35,1) both}
+
+.fork-back-arrow{left:50%;top:82%;display:flex;flex-direction:column;align-items:center;gap:5px;transform:translate(-50%,-50%);border-radius:50%;transition:transform .18s ease,filter .18s ease}
+.fork-back-arrow svg{display:block;width:clamp(54px,6vw,78px);height:auto;filter:drop-shadow(0 8px 16px rgba(25,1,4,.72));animation:forkArrowBreathe 2.5s ease-in-out infinite}
+.fork-back-arrow span{padding:4px 9px;border:1px solid rgba(255,216,132,.6);border-radius:2px;background:rgba(28,5,9,.86);color:#ffe3aa;font:700 8px var(--sans);letter-spacing:1.9px;text-transform:uppercase;white-space:nowrap}
+.fork-back-arrow:hover{transform:translate(-50%,-50%) scale(1.08)}
+.fork-back-arrow:active{transform:translate(-50%,-50%) scale(.96)}
+
+.fork-prompt{position:absolute;z-index:18;left:50%;bottom:max(24px,env(safe-area-inset-bottom));max-width:92vw;margin:0;padding:7px 15px;transform:translateX(-50%);border:1px solid rgba(255,216,136,.35);border-radius:2px;background:rgba(19,4,7,.7);color:#f0dfbf;font:600 9px var(--sans);letter-spacing:2.1px;text-transform:uppercase;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;backdrop-filter:blur(4px);transition:opacity .25s ease}
+.fork-prompt:empty{display:none}
+.fork-screen.is-dialogue .fork-prompt{opacity:0}
+
+.fork-dialogue{z-index:30;bottom:4.2%;width:min(900px,92vw);background:linear-gradient(180deg,rgba(24,8,13,.96),rgba(8,3,7,.985));border-color:rgba(255,239,212,.9);box-shadow:0 0 0 3px rgba(22,5,9,.78),0 18px 55px rgba(0,0,0,.62)}
+.fork-dialogue .story-speaker:empty{display:none}
+.fork-dialogue p{overflow-wrap:anywhere}
+.fork-dialogue .story-next.is-ready{color:#ffe1a2}
+
+.fork-end-card{position:absolute;z-index:22;left:50%;top:7%;width:min(780px,90vw);transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0}
+.fork-end-card.is-visible{animation:forkEndCardIn .85s cubic-bezier(.2,.9,.25,1) both}
+.fork-end-card p{margin:0;padding:14px 22px;border-top:1px solid rgba(255,216,132,.58);border-bottom:1px solid rgba(255,216,132,.58);background:linear-gradient(90deg,transparent,rgba(16,3,7,.84) 16%,rgba(16,3,7,.84) 84%,transparent);color:#ffda8f;font:600 clamp(19px,2.2vw,31px)/1.42 var(--serif);letter-spacing:.035em;text-shadow:0 3px 24px rgba(0,0,0,.92)}
+
+.fork-call-chip{position:absolute;z-index:24;top:clamp(164px,17vh,220px);right:max(18px,4.8vw);display:flex;align-items:center;gap:12px;min-width:232px;max-width:min(330px,86vw);padding:11px 15px;border:1px solid rgba(255,222,160,.65);border-radius:6px;background:linear-gradient(145deg,rgba(54,11,16,.96),rgba(20,4,8,.98));box-shadow:0 18px 48px rgba(0,0,0,.62),inset 0 0 0 1px rgba(255,228,178,.1);color:#f9e9cf;pointer-events:none;backdrop-filter:blur(8px)}
+.fork-call-chip.is-ringing{animation:forkCallIn .55s cubic-bezier(.2,1.25,.35,1) both}
+.fork-call-chip.is-ringing:before{content:"";position:absolute;inset:-1px;border:1px solid rgba(255,222,160,.7);border-radius:6px;pointer-events:none;animation:forkCallRing 1.65s ease-out infinite}
+.fork-call-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid rgba(255,224,164,.62);border-radius:50%;background:rgba(255,213,132,.07);color:#ffd88f}
+.fork-call-icon svg{display:block;width:21px;height:21px}
+.fork-call-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.fork-call-copy small{color:#d6aa81;font:700 8px var(--sans);letter-spacing:2.1px;text-transform:uppercase}
+.fork-call-copy strong{color:#fff1d7;font:600 15px/1.2 var(--serif);letter-spacing:.02em;white-space:nowrap}
+.fork-call-wave{display:flex;align-items:center;flex:none;gap:3px;height:22px}
+.fork-call-wave i{display:block;width:2px;height:7px;border-radius:2px;background:#ffd88f;animation:forkCallWave .9s ease-in-out infinite}
+.fork-call-wave i:nth-child(2){animation-delay:.12s}
+.fork-call-wave i:nth-child(3){animation-delay:.24s}
+.fork-call-wave i:nth-child(4){animation-delay:.36s}
+
+.fork-mist{position:absolute;inset:0;z-index:35;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 48%,rgba(224,72,49,.94) 0%,rgba(125,20,21,.97) 37%,rgba(31,3,8,.995) 100%)}
+.fork-mist.is-active{animation:forkMistSweep .6s ease both}
+
+.fork-death{position:absolute;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:#020203;opacity:0;pointer-events:auto}
+.fork-death.is-visible{animation:forkDeathVoid .78s ease .24s forwards}
+.fork-death p{margin:0;color:#f3efe7;font:500 clamp(30px,5.2vw,66px)/1.25 var(--serif);letter-spacing:.09em;text-align:center;text-shadow:0 3px 34px rgba(255,255,255,.1);opacity:0;transform:translateY(16px);filter:blur(8px)}
+.fork-death.is-visible p{animation:forkDeathText 1.35s cubic-bezier(.2,.8,.25,1) 1.02s forwards}
+
+.fork-final{position:absolute;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:#020203;pointer-events:auto;animation:forkFinalFade .85s ease both}
+.fork-final p{margin:0;color:#f5f0e8;font:500 clamp(32px,5.8vw,82px)/1.16 var(--serif);letter-spacing:.12em;text-align:center;text-shadow:0 3px 36px rgba(255,255,255,.12);animation:forkXemChet 2.4s cubic-bezier(.2,.75,.2,1) .15s both}
+
+.fork-screen[data-stage="trap"] .fork-world{animation:forkWorldShake .5s ease both}
+.fork-screen.is-collapsing .fork-world{animation:forkWorldCollapse 1.02s cubic-bezier(.6,0,.82,.22) forwards}
+.fork-screen.is-collapsing .fork-dialogue,.fork-screen.is-collapsing .fork-prompt,.fork-screen.is-collapsing .fork-hotspots{pointer-events:none}
+
+@keyframes forkArrowBreathe{0%,100%{filter:drop-shadow(0 8px 18px rgba(25,1,4,.72)) drop-shadow(0 0 0 rgba(255,205,105,0))}50%{filter:drop-shadow(0 8px 22px rgba(25,1,4,.78)) drop-shadow(0 0 13px rgba(255,205,105,.5))}}
+@keyframes forkBoxPulse{0%,100%{border-color:rgba(255,224,150,.62);box-shadow:0 0 0 1px rgba(26,5,8,.72),0 0 20px rgba(255,205,106,.28),inset 0 0 18px rgba(255,213,126,.07)}50%{border-color:rgba(255,236,186,.96);box-shadow:0 0 0 1px rgba(26,5,8,.72),0 0 38px rgba(255,211,122,.62),inset 0 0 26px rgba(255,224,164,.16)}}
+@keyframes forkCarriageHint{0%,100%{opacity:.42}50%{opacity:1}}
+@keyframes forkPickPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes forkMistSweep{0%{opacity:0}22%{opacity:.88}56%{opacity:.84}100%{opacity:0}}
+@keyframes forkEndCardIn{from{opacity:0;transform:translate(-50%,-14px);filter:blur(5px)}to{opacity:1;transform:translate(-50%,0);filter:blur(0)}}
+@keyframes forkCallIn{from{opacity:0;transform:translate(18px,-8px) scale(.96)}to{opacity:1;transform:translate(0,0) scale(1)}}
+@keyframes forkCallRing{0%{opacity:.75;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+@keyframes forkCallWave{0%,100%{height:6px;opacity:.4}50%{height:21px;opacity:1}}
+@keyframes forkWorldShake{0%,100%{transform:translate(0,0) scale(1)}18%{transform:translate(-7px,3px) scale(1.012)}36%{transform:translate(6px,-4px) scale(1.008)}54%{transform:translate(-5px,2px) scale(1.01)}72%{transform:translate(4px,2px) scale(1.005)}}
+@keyframes forkWorldCollapse{0%{transform:perspective(1400px) rotateX(0) scaleY(1);filter:brightness(1) saturate(1);opacity:1}24%{transform:perspective(1400px) rotateX(12deg) translateY(8px) scaleY(.94);filter:brightness(.82) saturate(1.2);opacity:1}100%{transform:perspective(1400px) rotateX(76deg) translateY(31vh) scaleY(.035);filter:brightness(.14) blur(3px);opacity:0}}
+@keyframes forkDeathVoid{from{opacity:0}to{opacity:1}}
+@keyframes forkDeathText{from{opacity:0;transform:translateY(16px);filter:blur(8px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes forkFinalFade{from{opacity:0}to{opacity:1}}
+@keyframes forkXemChet{0%{opacity:0;transform:translateX(22vw);letter-spacing:.46em;filter:blur(7px)}22%{opacity:1}100%{opacity:1;transform:translateX(0);letter-spacing:.12em;filter:blur(0)}}
+
+@media (max-width:620px){
+  .fork-dialogue{bottom:max(16px,env(safe-area-inset-bottom));padding:13px 14px 14px 16px}
+  .fork-dialogue .story-speaker{margin-bottom:6px}
+  .fork-dialogue p{font-size:clamp(16px,4.4vw,20px);line-height:1.42}
+  .fork-dialogue .story-next{margin-top:7px;font-size:8px;letter-spacing:1.6px}
+  .fork-prompt{bottom:max(12px,env(safe-area-inset-bottom));padding:6px 10px;font-size:7.5px;letter-spacing:1.35px}
+  .fork-end-card{top:5.5%;width:92vw}
+  .fork-end-card p{padding:10px 12px;font-size:clamp(15px,4.2vw,21px);line-height:1.4}
+  .fork-call-chip{top:152px;right:12px;min-width:196px;max-width:calc(100vw - 24px);padding:9px 11px;gap:9px}
+  .fork-call-icon{width:32px;height:32px}
+  .fork-call-icon svg{width:18px;height:18px}
+  .fork-call-copy strong{font-size:13px}
+  .fork-arrow{width:clamp(40px,11vw,56px)}
+  .fork-back-arrow svg{width:50px}
+  .fork-back-arrow span{font-size:7px;letter-spacing:1.4px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .fork-arrow,.fork-back-arrow svg,.fork-box-hotspot,.fork-carriage:not(.is-picked):before,.fork-call-chip.is-ringing:before,.fork-call-wave i{animation:none}
+  .fork-final p,.fork-death.is-visible p,.fork-end-card.is-visible{animation-duration:.01ms;animation-delay:0s}
+}
