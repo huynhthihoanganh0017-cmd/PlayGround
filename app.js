@@ -127,10 +127,26 @@
     pauseWasOpen = false;
   }
   function nowString() { return new Date().toLocaleString(prefs.language === 'en' ? 'en-GB' : 'vi-VN', {dateStyle:'medium', timeStyle:'short'}); }
+  function chapterStoryUnlocked() {
+    return !!(window.isChapterStoryUnlocked && window.isChapterStoryUnlocked());
+  }
+  function updateChapterAccess() {
+    const button = $('#chaptersButton');
+    if (!button) return;
+    const unlocked = chapterStoryUnlocked();
+    const note = button.querySelector('.locked-note');
+    if (note) {
+      note.textContent = unlocked ? 'MỞ KHÓA' : 'KHÓA';
+      note.classList.toggle('is-unlocked', unlocked);
+    }
+    button.classList.toggle('is-unlocked', unlocked);
+    button.setAttribute('aria-label', unlocked ? 'Mở Chương - Story' : 'Chọn chương (đang khóa)');
+  }
   function updateContinue() {
     const latest = Object.values(saves).sort((a,b) => b.updated - a.updated)[0];
     $('#continueNote').textContent = latest ? `${latest.name || 'NHÂN VẬT'} · ${latest.chapter}` : (prefs.language === 'en' ? 'NO SAVE DATA' : 'CHƯA CÓ DỮ LIỆU');
     $('#continueButton').classList.toggle('has-save', !!latest);
+    updateChapterAccess();
   }
   function esc(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function slotsMarkup(mode) {
@@ -206,13 +222,14 @@
       <div class="dialog-actions"><button class="dialog-button primary" data-close>Đã hiểu</button></div>`);
   }
   function openMenu() {
+    const chaptersUnlocked = chapterStoryUnlocked();
     openDialog(`${dialogHeader('MENU TRÒ CHƠI', 'Hành trình')}
       <div class="menu-dialog-actions"><button class="save-slot" data-menu="continue"><span class="slot-top"><span>Tiếp tục game</span><span>↗</span></span><span class="slot-meta">Quay lại hành trình hiện tại</span></button>
       <button class="save-slot" data-menu="replay"><span class="slot-top"><span>Chơi lại chương</span><span>↺</span></span><span class="slot-meta">Bắt đầu lại chương hiện tại từ đầu</span></button>
       <button class="save-slot" data-menu="save"><span class="slot-top"><span>Save game</span><span>▣</span></span><span class="slot-meta">34 ô lưu · tên chương và ngày giờ</span></button>
       <button class="save-slot" data-menu="settings"><span class="slot-top"><span>Cài đặt</span><span>⚙</span></span><span class="slot-meta">Âm thanh, ngôn ngữ, màn hình, FPS</span></button>
       <button class="save-slot" data-menu="title"><span class="slot-top"><span>Trở về màn hình bắt đầu</span><span>⌂</span></span><span class="slot-meta">Rời hành trình và quay lại màn hình chính</span></button>
-      <button class="save-slot locked" data-menu="chapters"><span class="slot-top"><span>Chọn chương</span><span>🔒</span></span><span class="slot-meta">Đang khóa · Chưa mở khóa</span></button></div>
+      <button class="save-slot ${chaptersUnlocked ? '' : 'locked'}" data-menu="chapters"><span class="slot-top"><span>Chương - Story</span><span>${chaptersUnlocked ? '↗' : '🔒'}</span></span><span class="slot-meta">${chaptersUnlocked ? 'Thư viện chương & story đã mở khóa' : 'Đang khóa · Chưa mở khóa'}</span></button></div>
       <div class="dialog-actions"><button class="dialog-button primary" data-close>Đóng</button></div>`);
     dialog.querySelectorAll('[data-menu]').forEach(button => button.addEventListener('click', () => {
       const action = button.dataset.menu;
@@ -228,7 +245,13 @@
     }));
   }
   function openChapters() {
-    openDialog(`${dialogHeader('THƯ VIỆN CHƯƠNG', 'Chọn chương')}<div class="chapter-locked"><div class="lock-symbol">♙</div><p>Những cánh cửa vẫn đang khép kín.<br>Các chương sẽ được mở khóa khi câu chuyện được xây dựng.</p><span class="dialog-kicker">CHƯA MỞ KHÓA</span></div><div class="dialog-actions"><button class="dialog-button primary" data-close>Quay lại</button></div>`);
+    if (chapterStoryUnlocked() && window.openChapterStoryHub) {
+      closeDialog();
+      window.openChapterStoryHub();
+      return;
+    }
+    closeDialog();
+    openDialog(`${dialogHeader('THƯ VIỆN CHƯƠNG', 'Chọn chương')}<div class="chapter-locked"><div class="lock-symbol">♙</div><p>Những cánh cửa vẫn đang khép kín.<br>Hoàn tất hành trình mới để mở khóa <strong>Chương - Story</strong>.</p><span class="dialog-kicker">CHƯA MỞ KHÓA</span></div><div class="dialog-actions"><button class="dialog-button primary" data-close>Quay lại</button></div>`);
   }
   function openPause() {
     pauseWasOpen = true;
@@ -1083,6 +1106,8 @@
     callScreen.classList.add('is-hidden');
     callScreen.classList.remove('is-ended');
     if (window.resetForkScenes) window.resetForkScenes();
+    if (window.resetChapterThree) window.resetChapterThree();
+    if (window.resetChapterLibrary) window.resetChapterLibrary();
   }
 
   function newGame() {
@@ -1243,6 +1268,9 @@
   if ($('#soundButton').classList.contains('is-on')) $('#hudSoundButton').classList.add('is-on');
   window.setGameplayHud = setGameplayHud;
   window.setStoryChapter = name => { currentChapter = name; };
+  window.showGameToast = showToast;
+  window.returnToTitleFromLibrary = returnToTitle;
+  window.refreshChapterAccess = updateChapterAccess;
   window.addEventListener('gameplay-start', () => setGameplayHud(true));
   window.addEventListener('gameplay-end', () => setGameplayHud(false));
   $('#curtainToggle').addEventListener('click', () => {

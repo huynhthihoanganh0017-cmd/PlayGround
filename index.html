@@ -536,6 +536,306 @@
 
       <div class="fork-final is-hidden" id="forkFinal" role="status" aria-live="polite">
         <p>Xém chết.</p>
+        <span class="fork-final-hint">Nhấp bất kỳ để tiếp tục</span>
+      </div>
+    </section>
+
+    <!-- Chapter 3: The strange hotel -->
+    <section class="c3-screen c3-opening is-hidden" id="chapter3Opening" role="button" tabindex="0" aria-label="Chương 3: Màu đỏ: Khách sạn kỳ lạ">
+      <div class="c3-backdrop" aria-hidden="true">
+        <img class="c3-backdrop-blur" src="assets/chapter-3-hallway.jpg" alt="" draggable="false">
+        <img class="c3-photo" src="assets/chapter-3-hallway.jpg" alt="Hành lang với những chiếc thùng đồ chất đống" draggable="false">
+      </div>
+      <div class="c3-vignette" aria-hidden="true"></div>
+      <div class="c3-scanlines" aria-hidden="true"></div>
+      <div class="c3-opening-card">
+        <span class="c3-kicker">Màu đỏ · Chương 3</span>
+        <h2 class="c3-chapter-title">Chương 3: Màu đỏ: Khách sạn kỳ lạ.</h2>
+        <span class="c3-rule" aria-hidden="true"></span>
+      </div>
+      <p class="c3-prompt" id="chapter3OpeningPrompt">Nhấp bất kỳ để tiếp tục</p>
+    </section>
+
+    <section class="c3-screen c3-boxes is-hidden" id="chapter3Boxes" role="button" tabindex="0" aria-label="Còn phải dọn nhà.">
+      <div class="c3-backdrop" aria-hidden="true">
+        <img class="c3-backdrop-blur" src="assets/chapter-3-boxes.jpg" alt="" draggable="false">
+        <img class="c3-photo" src="assets/chapter-3-boxes.jpg" alt="Chồng thùng đồ cũ còn chất đống trong phòng" draggable="false">
+      </div>
+      <div class="c3-vignette" aria-hidden="true"></div>
+      <div class="c3-scanlines" aria-hidden="true"></div>
+      <div class="c3-glitch" id="chapter3Glitch" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="story-dialogue c3-dialogue" id="chapter3Dialogue">
+        <div class="story-dialogue-copy">
+          <span class="story-speaker">Bạn</span>
+          <p>Còn phải dọn nhà.</p>
+          <small class="story-next">Nhấp bất kỳ để tiếp tục ▸</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="c3-screen c3-ending is-hidden" id="chapter3Ending" role="button" tabindex="0" aria-label="Chương 3: Màu đỏ: Khách sạn kỳ lạ. Kết thúc.">
+      <video class="c3-video" id="chapter3Video" muted loop playsinline preload="auto" poster="assets/chapter-3-house-poster.jpg" aria-hidden="true" tabindex="-1">
+        <source src="assets/chapter-3-house.mp4" type="video/mp4">
+      </video>
+      <div class="c3-ending-shade" aria-hidden="true"></div>
+      <div class="c3-scanlines c3-ending-scanlines" aria-hidden="true"></div>
+      <div class="c3-ending-card">
+        <span class="c3-kicker">Màu đỏ · Khách sạn kỳ lạ</span>
+        <p class="c3-ending-title">Chương 3: Màu đỏ: Khách sạn kỳ lạ. Kết thúc.</p>
+      </div>
+      <p class="c3-prompt c3-ending-prompt" id="chapter3EndingPrompt">Nhấp bất kỳ để mở khóa Chương - Story</p>
+    </section>
+
+    <!-- Unlocked feature: Chapter - Story -->
+    <section class="library-screen library-hub is-hidden" id="libraryHub" aria-label="Chương - Story">
+      <div class="library-bg library-bg-hub" aria-hidden="true"></div>
+      <div class="library-grain" aria-hidden="true"></div>
+      <header class="library-header">
+        <button class="library-back" id="libraryHubBack" type="button" aria-label="Quay lại màn hình bắt đầu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </button>
+        <div class="library-heading">
+          <span class="library-kicker">The Soul Of Karma</span>
+          <h2>Chương - Story</h2>
+        </div>
+        <span class="library-header-spacer" aria-hidden="true"></span>
+      </header>
+      <div class="hub-stage">
+        <div class="hub-strip-wrap">
+          <div class="hub-strip" id="hubStrip">
+            <button class="hub-card hub-card-wide is-unlocked" type="button" data-hub="main">
+              <span class="hub-card-no">01</span>
+              <span class="hub-card-emblem" aria-hidden="true">章</span>
+              <span class="hub-card-body">
+                <span class="hub-card-title">Main story</span>
+                <span class="hub-card-sub">Hành trình chính</span>
+              </span>
+              <span class="hub-card-go" aria-hidden="true">→</span>
+            </button>
+            <button class="hub-card hub-card-wide is-unlocked" type="button" data-hub="seven">
+              <span class="hub-card-no">02</span>
+              <span class="hub-card-emblem" aria-hidden="true">七</span>
+              <span class="hub-card-body">
+                <span class="hub-card-title">7's Main story</span>
+                <span class="hub-card-sub">Bảy chủ thể · Milley Vall</span>
+              </span>
+              <span class="hub-card-go" aria-hidden="true">→</span>
+            </button>
+            <button class="hub-card hub-card-wide is-locked" type="button" data-hub="ending" data-locked="Ending Story sẽ được mở ở phần tiếp theo.">
+              <span class="hub-card-no">03</span>
+              <span class="hub-card-emblem" aria-hidden="true">终</span>
+              <span class="hub-card-body">
+                <span class="hub-card-title">Ending story</span>
+                <span class="hub-card-sub">Những kết cục</span>
+              </span>
+              <span class="hub-card-lock" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              </span>
+            </button>
+            <button class="hub-card hub-card-wide hub-card-food is-unlocked" type="button" data-hub="food">
+              <span class="hub-card-no">04</span>
+              <span class="hub-card-emblem" aria-hidden="true">食</span>
+              <span class="hub-card-body">
+                <span class="hub-card-title">Food Served story</span>
+                <span class="hub-card-sub">Main Mission</span>
+              </span>
+              <span class="hub-card-go" aria-hidden="true">→</span>
+            </button>
+            <button class="hub-card hub-card-vertical is-unlocked" type="button" data-hub="gallery">
+              <span class="hub-card-no">05</span>
+              <span class="hub-card-vertical-title">Gallery</span>
+              <span class="hub-card-count">20 ảnh</span>
+            </button>
+            <button class="hub-card hub-card-vertical is-locked" type="button" data-hub="story" data-locked="Story sẽ được mở ở phần tiếp theo.">
+              <span class="hub-card-no">06</span>
+              <span class="hub-card-vertical-title">Story</span>
+              <span class="hub-card-vlock" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              </span>
+            </button>
+            <button class="hub-card hub-card-vertical is-locked" type="button" data-hub="achievement" data-locked="Achievement sẽ được mở ở phần tiếp theo.">
+              <span class="hub-card-no">07</span>
+              <span class="hub-card-vertical-title hub-card-vertical-long">Achievement</span>
+              <span class="hub-card-vlock" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              </span>
+            </button>
+            <button class="hub-card hub-card-vertical is-locked" type="button" data-hub="story-two" data-locked="Story sẽ được mở ở phần tiếp theo.">
+              <span class="hub-card-no">08</span>
+              <span class="hub-card-vertical-title">Story</span>
+              <span class="hub-card-vlock" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              </span>
+            </button>
+            <button class="hub-card hub-card-challenge is-locked" type="button" data-hub="challenge" data-locked="Challenge Story sẽ được mở ở phần tiếp theo.">
+              <span class="hub-card-no">09</span>
+              <span class="hub-card-emblem" aria-hidden="true">挑</span>
+              <span class="hub-card-body">
+                <span class="hub-card-title hub-card-challenge-title">Challenge<br>story</span>
+              </span>
+              <span class="hub-card-lock" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              </span>
+            </button>
+          </div>
+        </div>
+        <p class="hub-swipe-hint">Kéo ngang để xem đủ 9 mục <span aria-hidden="true">↔</span></p>
+      </div>
+    </section>
+
+    <section class="library-screen library-page library-main-story is-hidden" id="libraryMainStory" aria-label="Main Story">
+      <div class="library-bg library-bg-main" aria-hidden="true"></div>
+      <div class="library-grain" aria-hidden="true"></div>
+      <header class="library-header library-header-center">
+        <button class="library-back" id="libraryMainBack" type="button" aria-label="Quay lại Chương - Story">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </button>
+        <div class="library-heading">
+          <span class="library-kicker">The Soul Of Karma</span>
+          <h2>Main Story</h2>
+        </div>
+        <span class="library-header-spacer" aria-hidden="true"></span>
+      </header>
+      <div class="main-story-wrap">
+        <div class="main-story-list">
+          <button class="main-chapter-row is-complete" type="button" data-main-chapter="1">
+            <span class="main-chapter-no">Chapter 1</span>
+            <span class="main-chapter-info"><strong>Chương 1: Di chúc</strong><small>Khởi đầu hành trình</small></span>
+            <span class="main-chapter-line" aria-hidden="true"></span>
+            <span class="main-chapter-end"><i>◆</i> End</span>
+          </button>
+          <button class="main-chapter-row is-complete" type="button" data-main-chapter="2">
+            <span class="main-chapter-no">Chapter 2</span>
+            <span class="main-chapter-info"><strong>Chương 2: Tiệm cà phê của ông: Về trễ</strong><small>Chuyến buýt cuối &amp; cuộc gọi</small></span>
+            <span class="main-chapter-line" aria-hidden="true"></span>
+            <span class="main-chapter-end"><i>◆</i> End</span>
+          </button>
+          <button class="main-chapter-row is-complete" type="button" data-main-chapter="3">
+            <span class="main-chapter-no">Chapter 3</span>
+            <span class="main-chapter-info"><strong>Chương 3: Màu đỏ: Khách sạn kỳ lạ</strong><small>Mảnh ghép mới của Milley Vall</small></span>
+            <span class="main-chapter-line" aria-hidden="true"></span>
+            <span class="main-chapter-end"><i>◆</i> End</span>
+          </button>
+          <button class="main-chapter-row is-locked" type="button" data-main-chapter="4">
+            <span class="main-chapter-no">Chapter 4</span>
+            <span class="main-chapter-info"><strong>Chương 4: Khóa</strong><small>Chưa mở khóa</small></span>
+            <span class="main-chapter-line" aria-hidden="true"></span>
+            <span class="main-chapter-tail">
+              <span class="main-chapter-lock">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                Lock
+              </span>
+              <span class="main-chapter-end is-wait"><i>◇</i> Wait</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="library-screen library-page library-seven-story is-hidden" id="librarySevenStory" aria-label="7's Main Story">
+      <div class="library-bg library-bg-seven" aria-hidden="true"></div>
+      <div class="library-grain" aria-hidden="true"></div>
+      <header class="library-header library-header-center">
+        <button class="library-back" id="librarySevenBack" type="button" aria-label="Quay lại Chương - Story">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </button>
+        <div class="library-heading">
+          <span class="library-kicker">The Soul Of Karma</span>
+          <h2>7's Main Story</h2>
+        </div>
+        <span class="library-header-spacer" aria-hidden="true"></span>
+      </header>
+      <div class="seven-scroll">
+        <div class="seven-grid" id="sevenGrid"></div>
+      </div>
+      <p class="library-footnote">Bảy chủ thể điều hành Milley Vall · Chọn một nhân vật để xem chân dung</p>
+
+      <div class="character-viewer is-hidden" id="characterViewer" role="dialog" aria-modal="true" aria-labelledby="characterViewerName">
+        <button class="viewer-close" id="characterViewerClose" type="button" aria-label="Đóng chân dung">×</button>
+        <button class="viewer-nav viewer-prev" id="characterViewerPrev" type="button" aria-label="Nhân vật trước">‹</button>
+        <figure class="character-viewer-figure">
+          <img id="characterViewerImage" src="assets/character-mr-haller.jpg" alt="" draggable="false">
+          <figcaption>
+            <span class="viewer-kicker" id="characterViewerNo">01 / 07 · 7's Main Story</span>
+            <strong id="characterViewerName">Mr. Haller</strong>
+            <small class="viewer-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Story đã khóa</small>
+          </figcaption>
+        </figure>
+        <button class="viewer-nav viewer-next" id="characterViewerNext" type="button" aria-label="Nhân vật tiếp theo">›</button>
+      </div>
+    </section>
+
+    <section class="library-screen library-page library-food is-hidden" id="libraryFood" aria-label="Food Served Story - Main Mission">
+      <div class="library-bg library-bg-food" aria-hidden="true"></div>
+      <div class="library-grain" aria-hidden="true"></div>
+      <header class="library-header library-header-center">
+        <button class="library-back" id="libraryFoodBack" type="button" aria-label="Quay lại Chương - Story">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </button>
+        <div class="library-heading">
+          <span class="library-kicker">Food Served Story</span>
+          <h2>Main Mission</h2>
+        </div>
+        <span class="library-header-spacer" aria-hidden="true"></span>
+      </header>
+      <div class="food-stage">
+        <button class="food-card food-card-one is-unlocked" id="foodCardOne" type="button" aria-label="Food 1: Hiếu Thuận">
+          <span class="food-corner tl" aria-hidden="true"></span><span class="food-corner tr" aria-hidden="true"></span>
+          <span class="food-corner bl" aria-hidden="true"></span><span class="food-corner br" aria-hidden="true"></span>
+          <span class="food-side-label">Food 1</span>
+          <span class="food-dish-title" aria-label="Hiếu Thuận"><span>HIẾU</span><span>THUẬN</span></span>
+          <span class="food-bowl" aria-hidden="true">
+            <svg viewBox="0 0 220 150">
+              <path class="food-steam" d="M78 54c-12-13 12-21 0-36M110 50c-13-15 13-24 0-40M142 54c-12-13 12-21 0-36"/>
+              <path class="food-bowl-rim" d="M24 72c0-8 38-14 86-14s86 6 86 14"/>
+              <path class="food-bowl-body" d="M24 72c4 30 34 52 86 52s82-22 86-52c-22 7-52 10-86 10s-64-3-86-10Z"/>
+              <path class="food-bowl-line" d="M56 93c22 9 48 13 76 9M56 108c20 6 42 8 64 5M72 122c16 4 34 5 50 2"/>
+              <ellipse class="food-bowl-shadow" cx="110" cy="131" rx="64" ry="6"/>
+            </svg>
+          </span>
+          <span class="food-card-foot"><i>◆</i> Đã mở khóa</span>
+        </button>
+        <button class="food-card food-card-new is-locked" id="foodCardNew" type="button" aria-label="New Food: Chưa có">
+          <span class="food-corner tl" aria-hidden="true"></span><span class="food-corner tr" aria-hidden="true"></span>
+          <span class="food-corner bl" aria-hidden="true"></span><span class="food-corner br" aria-hidden="true"></span>
+          <span class="food-side-label">New food</span>
+          <span class="food-empty-copy">
+            <strong>Chưa có</strong>
+            <span class="food-wait-diamond"><i>Wait</i></span>
+          </span>
+          <span class="food-card-foot is-muted"><i>◇</i> Sắp ra mắt</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="library-screen library-page library-gallery is-hidden" id="libraryGallery" aria-label="Gallery Story">
+      <div class="library-bg library-bg-gallery" aria-hidden="true"></div>
+      <div class="library-grain" aria-hidden="true"></div>
+      <header class="library-header library-header-center">
+        <button class="library-back" id="libraryGalleryBack" type="button" aria-label="Quay lại Chương - Story">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </button>
+        <div class="library-heading">
+          <span class="library-kicker">The Soul Of Karma</span>
+          <h2>Gallery Story</h2>
+        </div>
+        <span class="library-header-spacer" aria-hidden="true"></span>
+      </header>
+      <div class="gallery-wrap">
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+
+      <div class="gallery-viewer is-hidden" id="galleryViewer" role="dialog" aria-modal="true" aria-labelledby="galleryViewerTitle">
+        <button class="viewer-close" id="galleryViewerClose" type="button" aria-label="Đóng ảnh">×</button>
+        <button class="viewer-nav viewer-prev" id="galleryViewerPrev" type="button" aria-label="Ảnh trước">‹</button>
+        <figure class="gallery-viewer-figure">
+          <img id="galleryViewerImage" src="assets/chapter-3-hallway.jpg" alt="" draggable="false">
+          <figcaption>
+            <span class="viewer-kicker" id="galleryViewerNo">01 / 20 · Gallery Story</span>
+            <strong id="galleryViewerTitle">Hành lang</strong>
+          </figcaption>
+        </figure>
+        <button class="viewer-nav viewer-next" id="galleryViewerNext" type="button" aria-label="Ảnh tiếp theo">›</button>
       </div>
     </section>
 
@@ -557,5 +857,6 @@
   <script type="module" src="street-scene.js"></script>
   <script src="app.js"></script>
   <script src="fork-scenes.js"></script>
+  <script src="chapter-story.js"></script>
 </body>
 </html>
