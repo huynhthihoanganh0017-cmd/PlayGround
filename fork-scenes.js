@@ -548,6 +548,10 @@
   function handleScreenClick() {
     if (!active) return;
     if (transitionLocked) return;
+    if (currentStage === 'final') {
+      if (window.openChapterThree) window.openChapterThree();
+      return;
+    }
     if (dialogueState.active) {
       advanceDialogue();
       return;
@@ -659,6 +663,11 @@
   hotspots.addEventListener('click', handleHotspotClick);
   screenEl.addEventListener('keydown', event => {
     if (!active) return;
+    if ((event.key === 'Enter' || event.key === ' ') && currentStage === 'final') {
+      event.preventDefault();
+      if (window.openChapterThree) window.openChapterThree();
+      return;
+    }
     if ((event.key === 'Enter' || event.key === ' ') && dialogueState.active) {
       event.preventDefault();
       advanceDialogue();
