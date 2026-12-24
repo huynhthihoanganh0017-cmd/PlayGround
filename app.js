@@ -937,7 +937,23 @@
     callScreen.classList.add('is-ended');
     callStatus.textContent = 'Cuộc gọi đã kết thúc';
     callDialogue.classList.remove('is-visible');
-    callTimers.push(window.setTimeout(openBuildEnd, 1200));
+    callTimers.push(window.setTimeout(openAfterCallCrossroads, 1200));
+  }
+
+  function openAfterCallCrossroads() {
+    clearCallTimers();
+    callReady = false;
+    callDialogue.classList.remove('is-visible');
+    callScreen.classList.add('is-hidden');
+    callScreen.classList.remove('is-ended');
+    buildEndScreen.classList.add('is-hidden');
+    setGameplayHud(true);
+    currentChapter = 'Sau cuộc gọi · Trễ thiệt, má ơi';
+    if (window.startForkScenes) window.startForkScenes();
+    else {
+      setGameplayHud(false);
+      openBuildEnd();
+    }
   }
 
   function openBuildEnd() {
@@ -1066,6 +1082,7 @@
     callDialogue.classList.remove('is-visible');
     callScreen.classList.add('is-hidden');
     callScreen.classList.remove('is-ended');
+    if (window.resetForkScenes) window.resetForkScenes();
   }
 
   function newGame() {
@@ -1225,6 +1242,7 @@
   $('#hudSoundButton').addEventListener('click', toggleSound);
   if ($('#soundButton').classList.contains('is-on')) $('#hudSoundButton').classList.add('is-on');
   window.setGameplayHud = setGameplayHud;
+  window.setStoryChapter = name => { currentChapter = name; };
   window.addEventListener('gameplay-start', () => setGameplayHud(true));
   window.addEventListener('gameplay-end', () => setGameplayHud(false));
   $('#curtainToggle').addEventListener('click', () => {
