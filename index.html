@@ -4,57 +4,121 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#101624">
-  <title>The Soul Of Karma — Chuyến về nhà</title>
+  <title>The Soul Of Karma — Tầng 3: Nhà mình</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101624'/%3E%3Cpath d='M32 10l5.6 16.4L54 32l-16.4 5.6L32 54l-5.6-16.4L10 32l16.4-5.6z' fill='%239ae3cb'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main id="game-shell" aria-label="The Soul Of Karma: Chuyến về nhà">
-    <canvas id="game" width="1280" height="800" aria-label="Bản đồ căn nhà khởi đầu"></canvas>
-    <div class="topbar">
-      <div class="brand"><span class="brand-mark">✦</span><div><b>THE SOUL OF KARMA</b><small>CHUYẾN VỀ NHÀ · MAP 01</small></div></div>
+  <main id="game-shell" aria-label="The Soul Of Karma: Tầng 3 nhà mình">
+    <canvas id="game" aria-label="Bản đồ 3D tầng ba, góc nhìn thứ nhất"></canvas>
+
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="crosshair" id="crosshair" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">✦</span>
+        <div><b>THE SOUL OF KARMA</b><small>MAP 01 · TẦNG BA NHÀ MÌNH</small></div>
+      </div>
       <div class="floor-pill"><span class="pulse"></span><span id="floor-label">TẦNG 3 · NHÀ MÌNH</span></div>
-      <button id="map-toggle" class="icon-btn" aria-label="Bật tắt bản đồ">⌖ <span>BẢN ĐỒ</span></button>
-      <button id="sound-toggle" class="icon-btn" aria-label="Bật tắt âm thanh">♫</button>
-    </div>
-    <aside id="map-card" class="map-card">
-      <div class="map-head"><div><small>BẢN ĐỒ BONG BÓNG</small><strong>Ngôi nhà đầu tiên</strong></div><span class="map-live">● ĐANG Ở ĐÂY</span></div>
+      <button id="map-toggle" class="icon-btn" aria-expanded="false" aria-controls="map-card" title="Bật/tắt bản đồ bong bóng (M)">⌖ <span>BẢN ĐỒ</span></button>
+      <button id="sound-toggle" class="icon-btn sound-btn off" aria-pressed="false" aria-label="Bật tắt âm thanh" title="Bật/tắt âm thanh">♫</button>
+      <button id="pause-btn" class="icon-btn" aria-label="Tạm dừng" title="Tạm dừng (P)">Ⅱ</button>
+    </header>
+
+    <aside id="map-card" class="map-card hidden" aria-label="Bản đồ bong bóng">
+      <div class="map-head">
+        <div><small>BẢN ĐỒ BONG BÓNG</small><strong>Ngôi nhà đầu tiên</strong></div>
+        <button id="map-close" class="map-close" title="Thoát bong bóng" aria-label="Thoát bong bóng">✕</button>
+      </div>
       <div class="bubble-map" id="bubble-map">
         <div class="bubble-line"></div>
         <button class="bubble" data-floor="4"><b>04</b><span>Sân thượng</span></button>
-        <button class="bubble" data-floor="3"><b>03</b><span>Nhà mình</span></button>
-        <button class="bubble" data-floor="2"><b>02</b><span>Tầng hàng xóm</span></button>
+        <button class="bubble active" data-floor="3"><b>03</b><span>Nhà mình</span></button>
+        <button class="bubble" data-floor="2"><b>02</b><span>Hàng xóm</span></button>
         <button class="bubble" data-floor="1"><b>01</b><span>Sảnh &amp; taxi</span></button>
       </div>
-      <p class="map-note">Khám phá quanh nhà · tìm cầu thang để đổi tầng</p>
+      <div class="minimap-wrap"><canvas id="minimap" width="600" height="330" aria-label="Sơ đồ tầng ba"></canvas></div>
+      <p class="map-note">Bong bóng chỉ là lớp phủ. Nhấn <b>M</b> hoặc <b>✕</b> để thoát bong bóng và tiếp tục đi trong góc nhìn thứ nhất.</p>
     </aside>
-    <section class="mission-card">
-      <div class="mission-heading"><span>✦</span><div><small>NHIỆM VỤ</small><strong id="mission-title">Gom đồ về quê</strong></div></div>
+
+    <section class="mission-card" aria-label="Nhiệm vụ">
+      <div class="mission-heading">
+        <span>✦</span>
+        <div><small>NHIỆM VỤ · MAP 01</small><strong id="mission-title">Gom đồ về quê</strong></div>
+      </div>
       <div id="item-list" class="item-list"></div>
+      <div class="mission-step"><span class="step-icon" id="step-icon">⌂</span><span id="mission-step">Tìm đủ 3 món đồ, rồi mở cửa 3A ra hành lang.</span></div>
     </section>
-    <div class="timer" id="timer-card"><span class="timer-icon">◷</span><div><small>CHUYẾN XE RỜI BẾN SAU</small><strong id="timer">05:00</strong></div></div>
+
     <div id="toast" class="toast" aria-live="polite"></div>
-    <div class="bottom-hint"><span class="keycap">WASD</span><span>di chuyển</span><span class="keycap">E</span><span>tương tác</span><span class="keycap">SHIFT</span><span>chạy nhanh</span></div>
-    <div id="touch-controls" class="touch-controls">
-      <div id="joystick" class="joystick"><div class="joy-knob"></div></div>
-      <button id="touch-use" class="touch-use">E</button>
+    <div id="look-hint" class="look-hint">Nhấp vào màn hình để nhìn quanh bằng chuột · hoặc kéo để xoay</div>
+
+    <div id="prompt" class="prompt" role="button" aria-live="polite">
+      <span class="keycap" id="prompt-key">E</span><span id="prompt-text"></span>
     </div>
-    <div id="orientation" class="orientation"><div>↻</div><b>Hãy xoay ngang thiết bị</b><span>Chuyến đi này cần một khung cảnh rộng hơn.</span></div>
+
+    <div class="bottom-hint" id="bottom-hint">
+      <span class="keycap">WASD</span><span>di chuyển</span>
+      <span class="keycap">CHUỘT</span><span>nhìn quanh</span>
+      <span class="keycap">E</span><span>tương tác</span>
+      <span class="keycap">SHIFT</span><span>chạy</span>
+      <span class="keycap">M</span><span>bong bóng</span>
+    </div>
+
+    <div id="touch-controls" class="touch-controls">
+      <div id="joystick" class="joystick" aria-label="Cần điều khiển di chuyển">
+        <div class="joy-arrows">▲</div>
+        <div class="joy-knob" id="joy-knob"></div>
+      </div>
+      <button id="touch-use" class="touch-use" aria-label="Tương tác">E<small>DÙNG</small></button>
+    </div>
+
+    <div id="orientation" class="orientation" aria-hidden="true">
+      <div>↻</div><b>Hãy xoay ngang thiết bị</b><span>Ngôi nhà 3D cần một khung cảnh rộng hơn.</span>
+    </div>
+
     <div id="screen" class="screen visible">
       <div class="screen-panel intro-panel">
-        <div class="eyebrow"><span>✦</span> MỘT NGÀY RẤT ĐỜI THƯỜNG</div>
-        <h1>Đường về<br><em>nhà.</em></h1>
-        <p>Chuyến xe quê sắp chạy. Khám phá căn nhà, gom những món đồ thân thuộc rồi kịp xuống taxi trước khi đồng hồ điểm giờ.</p>
-        <div class="intro-meta"><span>◈ 4 tầng để khám phá</span><span>◷ 5 phút khi chuông reo</span></div>
-        <button id="start-btn" class="primary-btn">BẮT ĐẦU CHUYẾN ĐI <span>→</span></button>
-        <div class="controls-caption">WASD / phím mũi tên để đi · E tương tác · Shift chạy</div>
+        <div class="eyebrow"><span>✦</span> MAP 01 · TẦNG BA NGÔI NHÀ</div>
+        <h1>Tầng ba,<br><em>nhà mình.</em></h1>
+        <p>Bạn đứng trong căn hộ 3A, nơi mọi chuyến đi đều bắt đầu. Bước vào ngôi nhà 3D ở góc nhìn thứ nhất, gom va li, vé xe và ảnh gia đình, rồi mở cánh cửa duy nhất ra hành lang tầng ba.</p>
+        <div class="intro-meta">
+          <span>◈ 3D · Góc nhìn thứ nhất</span>
+          <span>⌂ 4 không gian + hành lang</span>
+          <span>◷ 5 phút khi chuông reo</span>
+        </div>
+        <button id="start-btn" class="primary-btn">BƯỚC VÀO NHÀ <span>→</span></button>
+        <div class="controls-caption">WASD / phím mũi tên di chuyển · Chuột nhìn quanh · E tương tác · Shift chạy · M bản đồ bong bóng</div>
       </div>
-      <div class="screen-art"><div class="sun-orb"></div><div class="art-window"></div><div class="art-plant">✦</div><div class="art-caption">MỘT CĂN NHÀ · RẤT NHIỀU KỶ NIỆM</div></div>
+      <div class="intro-side">
+        <div class="plan-card">
+          <div class="plan-head"><div><small>MẶT BẰNG · TẦNG 3</small><b>Căn hộ 3A &amp; hành lang</b></div><span class="plan-chip">3D · POV</span></div>
+          <canvas id="intro-plan" width="600" height="330" aria-hidden="true"></canvas>
+          <div class="plan-legend">
+            <span><i class="lg lg-you"></i>Bạn ở đây</span>
+            <span><i class="lg lg-door"></i>Cửa nhà (E)</span>
+            <span><i class="lg lg-lock"></i>Khóa · màn sau</span>
+          </div>
+          <p class="plan-caption">Bong bóng bản đồ có thể thu gọn bất cứ lúc nào để bước đi trong không gian 3D thật.</p>
+        </div>
+      </div>
     </div>
-    <div id="result-screen" class="screen result-screen">
-      <div class="screen-panel result-panel"><div class="eyebrow">✦ MAP 01 · NGÔI NHÀ ĐẦU TIÊN</div><h2 id="result-title">Chuyến đi bắt đầu!</h2><p id="result-copy"></p><button id="retry-btn" class="primary-btn">CHƠI LẠI <span>↻</span></button></div>
+
+    <div id="pause-screen" class="pause-screen" aria-hidden="true">
+      <div class="pause-card">
+        <div class="eyebrow"><span>Ⅱ</span> TẠM DỪNG</div>
+        <h2>Nghỉ một chút.</h2>
+        <p>Bạn đang ở <b>tầng 3 · nhà mình</b>. Mọi chuyển động đã dừng lại — cứ quay lại khi sẵn sàng.</p>
+        <div class="pause-actions">
+          <button id="resume-btn" class="primary-btn">TIẾP TỤC <span>→</span></button>
+          <button id="pause-map-btn" class="ghost-btn">⌖ BẬT / TẮT BONG BÓNG</button>
+          <button id="restart-btn" class="ghost-btn">↻ CHƠI LẠI TẦNG 3</button>
+        </div>
+        <div class="pause-keys">WASD di chuyển · Chuột nhìn · E tương tác · Shift chạy · M bản đồ · P tạm dừng</div>
+      </div>
     </div>
-    <button id="pause-btn" class="pause-btn" aria-label="Tạm dừng">Ⅱ</button>
   </main>
-  <script src="game.js"></script>
+  <script type="module" src="game.js"></script>
 </body>
 </html>
