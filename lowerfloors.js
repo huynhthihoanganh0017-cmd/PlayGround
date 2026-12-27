@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import { clockTexture, tvTexture } from './textures.js';
+import { clockTexture, tvTexture, skyTexture } from './textures.js';
 
 /* Shared stair landing, ground-floor lobby, front door and taxi approach. */
 export function buildLowerFloors(ctx) {
@@ -14,11 +14,6 @@ export function buildLowerFloors(ctx) {
   const dark = std('#293337', 0.68);
   const plantMat = std('#52795c', 0.92);
   const outside = std('#778c88', 1);
-  const stairSteps = (x, z, y, count, dx, dz, dy, material) => {
-    for (let i = 0; i < count; i++) {
-      addBox(dx, 0.16, dz, material, x + (dx > dz ? i * 0.34 : 0), y - i * dy, z + (dz >= dx ? i * 0.34 : 0), { cast: false });
-    }
-  };
   const wall = (x1, x2, z1, z2, y, h = 2.9, mat = wallMat, collide = true) => {
     addBox(x2 - x1, h, z2 - z1, mat, (x1 + x2) / 2, y + h / 2, (z1 + z2) / 2, { cast: false });
     if (collide) addCollider({ minX: x1, maxX: x2, minZ: z1, maxZ: z2, minY: y, maxY: y + h, blocksSight: true });
@@ -30,7 +25,36 @@ export function buildLowerFloors(ctx) {
     bulb.position.set(x, y + 2.38, z);
     scene.add(bulb);
   };
-  const sign = (text, x, y, z, w = 1.7, ry = 0) => labelPlane(text, w, 0.34, x, y, z, ry, { bg: '#35494a', fg: '#f4ead4', border: '#bf9b62' });
+  const sign = (text, x, y, z, w = 1.7, ry = 0, h = 0.34) => labelPlane(text, w, h, x, y, z, ry, { bg: '#35494a', fg: '#f4ead4', border: '#bf9b62' });
+
+  /* Framed window with a painted evening sky, used on the shared floors. */
+  const skies = [skyTexture(0), skyTexture(1), skyTexture(2)];
+  const addWindow = (x, y, z, w, h, facing, variant = 0) => {
+    const ry = facing === '+z' ? 0 : facing === '-z' ? Math.PI : facing === '+x' ? Math.PI / 2 : -Math.PI / 2;
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    g.rotation.y = ry;
+    scene.add(g);
+    addPlane(w, h, basic({ map: skies[variant % 3], toneMapped: false }), 0, 0, 0.012, { parent: g });
+    addPlane(w, h, basic({ color: 0xffffff, transparent: true, opacity: 0.07, depthWrite: false }), 0, 0, 0.02, { parent: g });
+    const fm = pale, t = 0.075;
+    addBox(w + t * 2, t, 0.09, fm, 0, h / 2 + t / 2, 0.035, { parent: g, cast: false });
+    addBox(w + t * 2, t, 0.09, fm, 0, -h / 2 - t / 2, 0.035, { parent: g, cast: false });
+    addBox(t, h, 0.09, fm, -w / 2 - t / 2, 0, 0.035, { parent: g, cast: false });
+    addBox(t, h, 0.09, fm, w / 2 + t / 2, 0, 0.035, { parent: g, cast: false });
+    addBox(0.045, h, 0.055, fm, 0, 0, 0.04, { parent: g, cast: false });
+    addBox(w, 0.04, 0.055, fm, 0, h * 0.12, 0.04, { parent: g, cast: false });
+    addBox(w + t * 2 + 0.14, 0.055, 0.2, fm, 0, -h / 2 - t - 0.02, 0.085, { parent: g, cast: false });
+    return g;
+  };
+  const doorMat = (x, z, y, color = '#5f7f79') => addBox(0.92, 0.025, 0.5, std(color, 0.96), x, y + 0.016, z, { cast: false });
+  const pottedPlant = (x, z, y, scale = 1) => {
+    addCyl(0.26 * scale, 0.2 * scale, 0.42 * scale, std('#b2765c', 0.9), x, y + 0.21 * scale, z, { cast: false });
+    addCyl(0.045 * scale, 0.06 * scale, 0.66 * scale, plantMat, x, y + 0.7 * scale, z, { cast: false });
+    for (let i = 0; i < 5; i++) {
+      addSphere(0.24 * scale, plantMat, x + Math.sin(i * 1.25) * 0.2 * scale, y + (0.98 + (i % 2) * 0.12) * scale, z + Math.cos(i * 1.25) * 0.2 * scale, { sx: 0.72, sy: 0.5, sz: 0.72, ws: 8, hs: 6, cast: false });
+    }
+  };
 
   /* Floor 2: shared apartment landing and the stair down to the family lobby. */
   floor(0, 0.2, floor2Y, 20.2, 11.1, M.corridorFloor);
@@ -45,27 +69,44 @@ export function buildLowerFloors(ctx) {
   wall(-9.86, 9.86, 5.44, 5.7, floor2Y, 1.0, teal, false);
   wall(-9.86, -9.79, 3.32, 5.48, floor2Y, 1.0, teal, false);
   wall(9.79, 9.86, 3.32, 5.48, floor2Y, 1.0, teal, false);
-  // Neighbor-door panels and frames.
-  for (const x of [-5.05, 0.65, 6.2]) {
+  // Neighbor-door panels, frames and nameplates.
+  ['2A', '2B', '2C'].forEach((plate, i) => {
+    const x = [-5.05, 0.65, 6.2][i];
     addBox(1.08, 2.18, 0.08, wood, x, floor2Y + 1.09, 3.18, { cast: false });
     addBox(0.08, 2.28, 0.12, pale, x - 0.59, floor2Y + 1.14, 3.16, { cast: false });
     addBox(0.08, 2.28, 0.12, pale, x + 0.59, floor2Y + 1.14, 3.16, { cast: false });
+    addBox(1.16, 0.1, 0.16, pale, x, floor2Y + 2.23, 3.16, { cast: false });
     addCyl(0.045, 0.045, 0.045, brass, x + 0.36, floor2Y + 1.02, 3.1, { ry: Math.PI / 2, cast: false });
-  }
-  // Stairwell landing: broad, visible treads, railings and directional sign.
-  floor(9.08, 4.37, floor2Y, 1.55, 2.1, M.foyerFloor);
-  stairSteps(8.12, 3.7, floor2Y - 0.02, 7, 0.84, 0.38, 0.34, wood);
-  addBox(0.08, 1.02, 2.9, brass, 7.95, floor2Y + 0.44, 4.26, { cast: false });
-  addBox(0.08, 1.02, 2.9, brass, 8.95, floor2Y + 0.44, 4.26, { cast: false });
-  sign('TẦNG 2  ·  CĂN HỘ', 0, floor2Y + 2.25, 3.34, 2.25);
-  sign('↓  TẦNG 1', 8.72, floor2Y + 2.35, 3.34, 1.35);
-  lamp(-5.8, 4.35, floor2Y); lamp(1.2, 4.35, floor2Y); lamp(8.0, 4.35, floor2Y);
-  // Simple framed wall art and bench give the shared landing domestic scale.
+    labelPlane(plate, 0.5, 0.22, x, floor2Y + 1.76, 3.235, 0, { bg: '#22343c', fg: '#f4ead4', border: '#bf9b62', radius: 12 });
+    doorMat(x, 3.58, floor2Y, i % 2 ? '#5f7f79' : '#7d5f4b');
+  });
+  // Corridor windows over the street side of the shared landing.
+  addWindow(-5.6, floor2Y + 1.74, 5.455, 2.35, 1.42, '-z', 0);
+  addWindow(0.4, floor2Y + 1.74, 5.455, 2.35, 1.42, '-z', 1);
+  addWindow(6.0, floor2Y + 1.74, 5.455, 1.55, 1.42, '-z', 2);
+  // Stairwell landing: tiled accent, directional sign and handrail.
+  floor(9.08, 4.37, floor2Y + 0.006, 1.55, 2.1, M.foyerFloor);
+  sign('TẦNG 2  ·  CĂN HỘ', -2.2, floor2Y + 1.98, 3.35, 1.5, 0, 0.3);
+  sign('↓  TẦNG 1', 8.93, floor2Y + 2.62, 3.35, 1.35, 0, 0.28);
+  lamp(-5.8, 4.35, floor2Y); lamp(1.2, 4.35, floor2Y); lamp(7.9, 4.35, floor2Y);
+  // Framed wall art, notice board, bench and plants give the landing domestic scale.
   addBox(1.1, 0.82, 0.06, std('#9b7957', 0.8), -1.55, floor2Y + 1.75, 5.3, { cast: false });
   addBox(0.94, 0.66, 0.025, std('#8f9c88', 0.8), -1.55, floor2Y + 1.75, 5.25, { cast: false });
+  addBox(1.35, 0.86, 0.05, std('#7c5c41', 0.82), 3.1, floor2Y + 1.62, 5.3, { cast: false });
+  addBox(1.2, 0.72, 0.025, std('#e3d6bd', 0.94), 3.1, floor2Y + 1.62, 5.26, { cast: false });
+  for (const [nx, ny, nw, nc] of [[-0.3, 0.2, 0.34, '#d98e6a'], [0.08, 0.12, 0.3, '#9ae3cb'], [0.4, -0.18, 0.36, '#e8d8a8']]) {
+    addBox(nw, nw * 0.72, 0.012, std(nc, 0.94), 3.1 + nx, floor2Y + 1.62 + ny, 5.24, { cast: false });
+  }
   addBox(1.55, 0.13, 0.48, wood, 4.05, floor2Y + 0.48, 4.82, { cast: false });
   addBox(0.12, 0.44, 0.44, dark, 3.42, floor2Y + 0.22, 4.82, { cast: false });
   addBox(0.12, 0.44, 0.44, dark, 4.68, floor2Y + 0.22, 4.82, { cast: false });
+  addCollider({ minX: 3.36, maxX: 4.74, minZ: 4.6, maxZ: 5.06, minY: floor2Y, maxY: floor2Y + 0.6, blocksSight: false });
+  pottedPlant(-9.25, 4.95, floor2Y, 1.05);
+  pottedPlant(7.45, 5.05, floor2Y, 0.9);
+  // Wall-mounted fire extinguisher and corridor light switch.
+  addCyl(0.095, 0.095, 0.42, std('#c4453a', 0.45), 7.35, floor2Y + 1.05, 3.38, { seg: 12, cast: false });
+  addCyl(0.035, 0.045, 0.12, dark, 7.35, floor2Y + 1.32, 3.38, { seg: 10, cast: false });
+  addBox(0.14, 0.2, 0.03, pale, -5.85, floor2Y + 1.2, 3.35, { cast: false });
 
   /* Floor 1: tiled entrance lobby, mailboxes, security desk and front door. */
   floor(0, 0.2, floor1Y, 20.2, 11.1, M.foyerFloor);
@@ -107,6 +148,38 @@ export function buildLowerFloors(ctx) {
   addBox(2.82, 0.12, 0.94, pale, 0, floor1Y + 1.02, -2.5, { cast: false });
   addBox(0.62, 0.42, 0.04, dark, 0, floor1Y + 1.45, -2.95, { cast: false });
   addBox(0.55, 0.31, 0.03, std('#8ab5a8', 0.4, { emissive: 0x143c33, emissiveIntensity: 0.35 }), 0, floor1Y + 1.45, -2.91, { cast: false });
+  // Ground-floor apartments either side of the service desk (entrances locked to visitors).
+  [['1A', -5.1], ['1B', 5.1]].forEach(([plate, x]) => {
+    addBox(1.12, 2.2, 0.09, wood, x, floor1Y + 1.1, -5.015, { cast: false });
+    addBox(1.26, 0.12, 0.16, pale, x, floor1Y + 2.26, -5.0, { cast: false });
+    addBox(0.1, 2.3, 0.16, pale, x - 0.62, floor1Y + 1.15, -5.0, { cast: false });
+    addBox(0.1, 2.3, 0.16, pale, x + 0.62, floor1Y + 1.15, -5.0, { cast: false });
+    addCyl(0.045, 0.045, 0.05, brass, x + 0.38, floor1Y + 1.03, -4.94, { ry: Math.PI / 2, cast: false });
+    labelPlane(plate, 0.5, 0.22, x, floor1Y + 1.78, -4.93, 0, { bg: '#22343c', fg: '#f4ead4', border: '#bf9b62', radius: 12 });
+    doorMat(x, -4.55, floor1Y, '#6b5646');
+  });
+  // Building directory, intercom and parcel bench.
+  addBox(1.5, 1.1, 0.05, std('#7c5c41', 0.82), -2.4, floor1Y + 1.7, -5.02, { cast: false });
+  addBox(1.36, 0.96, 0.025, std('#e8dfcc', 0.94), -2.4, floor1Y + 1.7, -4.98, { cast: false });
+  for (let r = 0; r < 4; r++) {
+    addBox(1.12, 0.025, 0.012, std('#596f70', 0.9), -2.4, floor1Y + 2.03 - r * 0.21, -4.965, { cast: false });
+    addBox(0.2, 0.07, 0.014, std(r === 0 ? '#c47a5c' : '#9ab8ad', 0.9), -2.82, floor1Y + 2.03 - r * 0.21, -4.96, { cast: false });
+  }
+  addBox(0.16, 0.26, 0.05, dark, 1.62, floor1Y + 1.45, 5.42, { cast: false });
+  addBox(0.1, 0.1, 0.02, std('#9ae3cb', 0.4, { emissive: 0x1d5a4b, emissiveIntensity: 0.8 }), 1.62, floor1Y + 1.51, 5.39, { cast: false });
+  addBox(1.3, 0.1, 0.46, wood, 3.0, floor1Y + 0.52, 5.18, { cast: false });
+  addBox(0.12, 0.5, 0.42, dark, 2.4, floor1Y + 0.25, 5.18, { cast: false });
+  addBox(0.12, 0.5, 0.42, dark, 3.6, floor1Y + 0.25, 5.18, { cast: false });
+  addBox(0.42, 0.3, 0.34, std('#b98d62', 0.9), 2.75, floor1Y + 0.72, 5.16, { cast: false });
+  addBox(0.34, 0.24, 0.3, std('#d3c3a2', 0.9), 3.25, floor1Y + 0.69, 5.16, { cast: false });
+  addCollider({ minX: 2.34, maxX: 3.66, minZ: 4.94, maxZ: 5.42, minY: floor1Y, maxY: floor1Y + 0.62, blocksSight: false });
+  doorMat(0, 5.12, floor1Y, '#3f6a68');
+  // Lobby benches along the west wall and a shoe rack by the stair.
+  addBox(0.46, 0.12, 1.72, wood, -9.58, floor1Y + 0.5, 0.9, { cast: false });
+  addBox(0.12, 0.46, 0.12, dark, -9.58, floor1Y + 0.23, 0.14, { cast: false });
+  addBox(0.12, 0.46, 0.12, dark, -9.58, floor1Y + 0.23, 1.66, { cast: false });
+  addBox(0.46, 0.08, 1.72, teal, -9.58, floor1Y + 0.6, 0.9, { cast: false });
+  addBox(0.4, 0.06, 0.95, wood, 7.42, floor1Y + 0.06, 1.3, { cast: false });
   // Large potted plants and lobby benches.
   for (const [x, z] of [[-8.1, 3.8], [8.1, 3.8], [-8.2, -4.3], [8.2, -4.3]]) {
     addCyl(0.34, 0.28, 0.48, std('#b2765c', 0.9), x, floor1Y + 0.24, z, { cast: false });
@@ -146,11 +219,30 @@ export function buildLowerFloors(ctx) {
   addBox(0.13, 0.5, 0.45, dark, -3.1, floor1Y + 0.25, 3.9, { cast: false });
   sign('SẢNH CHUNG  ·  LỐI RA', -4.6, floor1Y + 2.28, 5.44, 2.3, Math.PI);
   sign('QUẦY BẢO VỆ', 0, floor1Y + 2.05, -2.0, 1.55);
-  lamp(-5.2, 1.2, floor1Y); lamp(0, 1.2, floor1Y); lamp(5.2, 1.2, floor1Y);
-  // Stairwell back to floor 2, visually aligned with the shared landing above.
-  stairSteps(8.12, 3.7, floor1Y + 3.26, 7, 0.84, 0.38, 0.34, wood);
-  addBox(0.08, 1.02, 2.9, brass, 7.95, floor1Y + 3.7, 4.26, { cast: false });
-  addBox(0.08, 1.02, 2.9, brass, 8.95, floor1Y + 3.7, 4.26, { cast: false });
+  lamp(-5.2, 1.2, floor1Y); lamp(0, 1.2, floor1Y); lamp(5.2, 1.2, floor1Y); lamp(8.1, 4.3, floor1Y);
+  /* Stairwell between floor 2 and floor 1: one straight flight along the east wall. */
+  const stairCount = 10, stairRun = 2.0, stairX = 9.34, stairW = 0.78, stairRailX = 8.9;
+  const stairDrop = (floor2Y - floor1Y) / stairCount;
+  for (let i = 0; i < stairCount; i++) {
+    const top = floor2Y - (i + 1) * stairDrop;
+    const z = 3.34 + (i + 0.5) * (stairRun / stairCount);
+    addBox(stairW, 0.07, stairRun / stairCount + 0.02, wood, stairX, top - 0.035, z, { cast: false });
+    addBox(stairW, stairDrop, 0.03, std('#8a6a50', 0.9), stairX, top - 0.035 - stairDrop / 2, z - stairRun / stairCount / 2, { cast: false });
+    addBox(stairW - 0.08, 0.02, 0.14, std('#b48a63', 0.9), stairX, top + 0.005, z, { cast: false });
+  }
+  const railSlope = Math.atan2(floor2Y - floor1Y, stairRun);
+  const railLen = Math.hypot(stairRun, floor2Y - floor1Y);
+  for (const t of [0.03, 0.34, 0.66, 0.97]) {
+    const z = 3.34 + t * stairRun;
+    const y = floor2Y - t * (floor2Y - floor1Y);
+    addBox(0.055, 0.95, 0.055, dark, stairRailX, y + 0.47, z, { cast: false });
+    addBox(0.03, 0.03, 0.62, dark, stairRailX, y + 0.3, z, { cast: false });
+  }
+  addBox(0.075, 0.075, railLen, wood, stairRailX, (floor2Y + floor1Y) / 2 + 1.0, 3.34 + stairRun / 2, { rx: railSlope, cast: false });
+  // Stairwell window on the east wall and direction sign.
+  addWindow(9.85, floor2Y + 1.62, 4.3, 1.3, 1.3, '-x', 1);
+  addWindow(9.85, floor1Y + 1.62, 4.3, 1.3, 1.3, '-x', 2);
+  labelPlane('↑ TẦNG 2', 1.1, 0.3, 9.845, floor1Y + 2.3, 4.3, -Math.PI / 2, { bg: '#35494a', fg: '#f4ead4', border: '#bf9b62' });
 
   /* Exterior approach: lit taxi, driver, curb, street lamps and a small rain-shelter canopy. */
   addBox(5.8, 0.12, 1.96, dark, 0, floor1Y - 0.01, 14.36, { cast: false });

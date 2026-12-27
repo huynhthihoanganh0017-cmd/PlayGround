@@ -4,6 +4,7 @@ import {
 } from './textures.js';
 import { buildProps } from './furniture.js';
 import { buildLowerFloors } from './lowerfloors.js';
+import { buildExterior } from './exterior.js';
 
 export const EYE_HEIGHT = 1.62;
 export const PLAYER_RADIUS = 0.26;
@@ -272,6 +273,7 @@ export function buildWorld(scene, renderer, { mobile = false } = {}) {
   };
   const props = buildProps(kit);
   const lowerFloors = buildLowerFloors(kit);
+  lowerFloors.exterior = buildExterior(kit, lowerFloors);
 
   return { colliders, props, lowerFloors, T, M, lights, sun };
 }
