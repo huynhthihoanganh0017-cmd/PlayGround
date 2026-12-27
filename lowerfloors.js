@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
+import { clockTexture, tvTexture } from './textures.js';
 
 /* Shared stair landing, ground-floor lobby, front door and taxi approach. */
 export function buildLowerFloors(ctx) {
@@ -29,7 +30,7 @@ export function buildLowerFloors(ctx) {
     bulb.position.set(x, y + 2.38, z);
     scene.add(bulb);
   };
-  const sign = (text, x, y, z, w = 1.7) => labelPlane(text, w, 0.34, x, y, z, 0, { bg: '#35494a', fg: '#f4ead4', border: '#bf9b62' });
+  const sign = (text, x, y, z, w = 1.7, ry = 0) => labelPlane(text, w, 0.34, x, y, z, ry, { bg: '#35494a', fg: '#f4ead4', border: '#bf9b62' });
 
   /* Floor 2: shared apartment landing and the stair down to the family lobby. */
   floor(0, 0.2, floor2Y, 20.2, 11.1, M.corridorFloor);
@@ -56,8 +57,8 @@ export function buildLowerFloors(ctx) {
   stairSteps(8.12, 3.7, floor2Y - 0.02, 7, 0.84, 0.38, 0.34, wood);
   addBox(0.08, 1.02, 2.9, brass, 7.95, floor2Y + 0.44, 4.26, { cast: false });
   addBox(0.08, 1.02, 2.9, brass, 8.95, floor2Y + 0.44, 4.26, { cast: false });
-  sign('TẦNG 2  ·  CĂN HỘ', 0, floor2Y + 2.25, 3.02, 2.25);
-  sign('↓  TẦNG 1', 8.95, floor2Y + 2.35, 3.0, 1.35);
+  sign('TẦNG 2  ·  CĂN HỘ', 0, floor2Y + 2.25, 3.34, 2.25);
+  sign('↓  TẦNG 1', 8.72, floor2Y + 2.35, 3.34, 1.35);
   lamp(-5.8, 4.35, floor2Y); lamp(1.2, 4.35, floor2Y); lamp(8.0, 4.35, floor2Y);
   // Simple framed wall art and bench give the shared landing domestic scale.
   addBox(1.1, 0.82, 0.06, std('#9b7957', 0.8), -1.55, floor2Y + 1.75, 5.3, { cast: false });
@@ -84,10 +85,17 @@ export function buildLowerFloors(ctx) {
   wall(-7.18, -7.0, -5.05, -1.15, floor1Y, 2.9, wallMat);
   wall(7.0, 7.18, -5.05, -1.15, floor1Y, 2.9, wallMat);
   wall(7.18, 10.08, -1.15, -0.92, floor1Y, 2.9, wallMat);
-  // Front door leaf and glass sidelights.
-  addBox(1.85, 2.18, 0.14, wood, 0, floor1Y + 1.09, 5.55, { cast: false });
-  addBox(0.7, 1.45, 0.04, std('#83a4a0', 0.24, { transparent: true, opacity: 0.5 }), 0, floor1Y + 1.49, 5.45, { cast: false });
-  addBox(0.12, 0.12, 0.07, brass, 0.72, floor1Y + 1.05, 5.43, { cast: false });
+  // Front door leaf and glass sidelights, hinged on the west side.
+  const frontDoorPivot = new THREE.Group();
+  frontDoorPivot.position.set(-0.925, floor1Y, 5.55);
+  scene.add(frontDoorPivot);
+  addBox(1.85, 2.18, 0.14, wood, 0.925, 1.09, 0, { parent: frontDoorPivot, cast: false });
+  addBox(0.7, 1.45, 0.04, std('#83a4a0', 0.24, { transparent: true, opacity: 0.5 }), 0.925, 1.49, -0.1, { parent: frontDoorPivot, cast: false });
+  addBox(0.12, 0.12, 0.07, brass, 1.645, 1.05, -0.12, { parent: frontDoorPivot, cast: false });
+  const frontDoorCollider = addCollider({
+    minX: -0.98, maxX: 0.98, minZ: 5.46, maxZ: 5.64,
+    minY: floor1Y, maxY: floor1Y + 2.2, blocksSight: true, owner: 'frontdoor',
+  });
   // Mailboxes and security counter.
   for (let i = 0; i < 8; i++) {
     const x = -8.65 + (i % 4) * 0.68;
@@ -105,10 +113,38 @@ export function buildLowerFloors(ctx) {
     addCyl(0.055, 0.08, 0.85, plantMat, x, floor1Y + 0.88, z, { cast: false });
     for (let i = 0; i < 5; i++) addSphere(0.3, plantMat, x + Math.sin(i * 1.25) * 0.27, floor1Y + 1.25 + (i % 2) * 0.16, z + Math.cos(i * 1.25) * 0.25, { sx: 0.7, sy: 0.48, sz: 0.7, ws: 8, hs: 6, cast: false });
   }
+  // Waiting lounge straight off the stair: sofa, coffee table and TV console.
+  addBox(3.9, 0.035, 3.0, std('#6d574a', 0.94), -4.2, floor1Y + 0.03, 1.5, { cast: false });
+  addBox(2.25, 0.5, 0.48, wood, -4.2, floor1Y + 0.29, 0.3, { cast: false });
+  addBox(2.33, 0.08, 0.54, dark, -4.2, floor1Y + 0.58, 0.3, { cast: false });
+  addBox(1.74, 1.0, 0.09, dark, -4.2, floor1Y + 1.42, 0.35, { cast: false });
+  addPlane(1.58, 0.86, basic({ map: tvTexture(), toneMapped: false }), -4.2, floor1Y + 1.42, 0.405, { ry: 0 });
+  addCollider({ minX: -5.4, maxX: -3.0, minZ: 0.02, maxZ: 0.72, minY: floor1Y, maxY: floor1Y + 1.96, blocksSight: false });
+  // sofa faces the TV (north)
+  addBox(2.7, 0.4, 0.92, teal, -4.2, floor1Y + 0.3, 2.55, { cast: false });
+  addBox(2.66, 0.18, 0.78, std('#6a8a84', 0.92), -4.2, floor1Y + 0.58, 2.5, { cast: false });
+  addBox(2.7, 0.9, 0.22, teal, -4.2, floor1Y + 0.7, 3.02, { cast: false });
+  for (const sx of [-5.57, -2.83]) addBox(0.22, 0.66, 0.94, teal, sx, floor1Y + 0.5, 2.55, { cast: false });
+  for (const [cx, cm] of [[-4.95, '#c98f6d'], [-3.45, '#d9c39c']]) {
+    addBox(0.48, 0.38, 0.14, std(cm, 0.92), cx, floor1Y + 0.79, 2.86, { rx: -0.14, cast: false });
+  }
+  addCollider({ minX: -5.7, maxX: -2.7, minZ: 2.34, maxZ: 3.16, minY: floor1Y, maxY: floor1Y + 1.18, blocksSight: false });
+  // coffee table
+  addBox(1.35, 0.09, 0.68, wood, -4.2, floor1Y + 0.42, 1.52, { cast: false });
+  for (const [tx, tz] of [[-4.78, 1.26], [-3.62, 1.26], [-4.78, 1.78], [-3.62, 1.78]]) {
+    addCyl(0.03, 0.025, 0.42, dark, tx, floor1Y + 0.21, tz, { seg: 8, cast: false });
+  }
+  addCyl(0.12, 0.14, 0.07, std('#c97a58', 0.8), -4.52, floor1Y + 0.5, 1.52, { seg: 14, cast: false });
+  addCyl(0.07, 0.1, 0.14, plantMat, -4.52, floor1Y + 0.6, 1.52, { seg: 10, cast: false });
+  addCollider({ minX: -4.9, maxX: -3.5, minZ: 1.16, maxZ: 1.88, minY: floor1Y, maxY: floor1Y + 0.7, blocksSight: false });
+  // wall clock above the front door — directly on the sprint line out.
+  addCyl(0.36, 0.36, 0.07, dark, 0, floor1Y + 2.51, 5.43, { rx: Math.PI / 2, seg: 28, cast: false });
+  addPlane(0.66, 0.66, basic({ map: clockTexture(6, 30), transparent: true, toneMapped: false }), 0, floor1Y + 2.51, 5.385, { ry: Math.PI });
+
   addBox(2.2, 0.14, 0.52, wood, -4.0, floor1Y + 0.52, 3.9, { cast: false });
   addBox(0.13, 0.5, 0.45, dark, -4.9, floor1Y + 0.25, 3.9, { cast: false });
   addBox(0.13, 0.5, 0.45, dark, -3.1, floor1Y + 0.25, 3.9, { cast: false });
-  sign('SẢNH CHUNG  ·  LỐI RA', 0, floor1Y + 2.35, 5.38, 2.6);
+  sign('SẢNH CHUNG  ·  LỐI RA', -4.6, floor1Y + 2.28, 5.44, 2.3, Math.PI);
   sign('QUẦY BẢO VỆ', 0, floor1Y + 2.05, -2.0, 1.55);
   lamp(-5.2, 1.2, floor1Y); lamp(0, 1.2, floor1Y); lamp(5.2, 1.2, floor1Y);
   // Stairwell back to floor 2, visually aligned with the shared landing above.
@@ -116,17 +152,40 @@ export function buildLowerFloors(ctx) {
   addBox(0.08, 1.02, 2.9, brass, 7.95, floor1Y + 3.7, 4.26, { cast: false });
   addBox(0.08, 1.02, 2.9, brass, 8.95, floor1Y + 3.7, 4.26, { cast: false });
 
-  /* Exterior approach: lit taxi, curb, street lamps and a small rain-shelter canopy. */
-  addBox(5.8, 0.12, 2.2, dark, 0, floor1Y - 0.01, 14.6, { cast: false });
-  addBox(3.15, 0.18, 1.38, std('#e4b84f', 0.48), 0, floor1Y + 0.72, 14.3, { cast: false });
-  addBox(2.0, 0.68, 1.25, std('#e4b84f', 0.42), 0, floor1Y + 1.12, 14.3, { cast: false });
-  addBox(1.78, 0.49, 0.08, std('#a8c3c0', 0.22, { transparent: true, opacity: 0.67 }), 0, floor1Y + 1.55, 13.66, { cast: false });
-  addBox(0.82, 0.43, 0.08, std('#a8c3c0', 0.22, { transparent: true, opacity: 0.67 }), -0.55, floor1Y + 1.53, 14.93, { cast: false });
-  addBox(0.82, 0.43, 0.08, std('#a8c3c0', 0.22, { transparent: true, opacity: 0.67 }), 0.55, floor1Y + 1.53, 14.93, { cast: false });
-  addCyl(0.34, 0.34, 0.18, dark, -0.95, floor1Y + 0.34, 14.3, { rx: Math.PI / 2, cast: false });
-  addCyl(0.34, 0.34, 0.18, dark, 0.95, floor1Y + 0.34, 14.3, { rx: Math.PI / 2, cast: false });
-  addBox(1.1, 0.08, 0.05, std('#f5e8c8', 0.36, { emissive: 0xffe7ad, emissiveIntensity: 1.1 }), 0, floor1Y + 1.1, 13.61, { cast: false });
-  addBox(0.5, 0.32, 0.28, dark, 0.5, floor1Y + 1.55, 14.3, { cast: false });
+  /* Exterior approach: lit taxi, driver, curb, street lamps and a small rain-shelter canopy. */
+  addBox(5.8, 0.12, 1.96, dark, 0, floor1Y - 0.01, 14.36, { cast: false });
+  const taxiYellow = std('#e4b84f', 0.42);
+  addBox(3.1, 0.56, 1.42, taxiYellow, 0, floor1Y + 0.66, 14.3, { cast: false });
+  addBox(1.92, 0.58, 1.26, taxiYellow, 0, floor1Y + 1.16, 14.3, { cast: false });
+  addBox(1.72, 0.08, 1.12, taxiYellow, 0, floor1Y + 1.48, 14.3, { cast: false });
+  const carGlass = std('#a8c3c0', 0.2, { transparent: true, opacity: 0.58 });
+  addBox(1.7, 0.4, 0.05, carGlass, 0, floor1Y + 1.2, 13.65, { cast: false, rx: -0.22 });
+  addBox(1.7, 0.4, 0.05, carGlass, 0, floor1Y + 1.2, 14.95, { cast: false, rx: 0.22 });
+  for (const gx of [-0.97, 0.97]) addBox(0.05, 0.38, 0.92, carGlass, gx, floor1Y + 1.2, 14.3, { cast: false });
+  for (const wx of [-1.02, 1.02]) {
+    for (const wz of [13.74, 14.86]) {
+      addCyl(0.33, 0.33, 0.2, dark, wx, floor1Y + 0.33, wz, { rx: Math.PI / 2, seg: 18, cast: false });
+      addCyl(0.16, 0.16, 0.22, std('#9aa6a8', 0.45, { metalness: 0.4 }), wx, floor1Y + 0.33, wz, { rx: Math.PI / 2, seg: 12, cast: false });
+    }
+  }
+  for (const hx of [-1.08, 1.08]) {
+    addBox(0.44, 0.15, 0.06, std('#fff4d2', 0.3, { emissive: 0xffe8a8, emissiveIntensity: 1.2 }), hx, floor1Y + 0.72, 13.58, { cast: false });
+    addBox(0.42, 0.13, 0.06, std('#d65a45', 0.4, { emissive: 0x8e2418, emissiveIntensity: 0.6 }), hx, floor1Y + 0.72, 15.02, { cast: false });
+  }
+  addBox(2.9, 0.12, 0.12, std('#2b3438', 0.6), 0, floor1Y + 0.4, 13.57, { cast: false });
+  addBox(0.64, 0.2, 0.26, std('#f5e8c8', 0.36, { emissive: 0xffe7ad, emissiveIntensity: 0.7 }), 0, floor1Y + 1.63, 14.3, { cast: false });
+  labelPlane('TAXI', 0.56, 0.14, 0, floor1Y + 1.63, 14.165, Math.PI, { bg: '#22323b', fg: '#ffe5a6', accent: null, radius: 10 });
+  // Driver waiting by the car under the street light.
+  const skin = std('#d7a47c', 0.82), jacket = std('#3f5d63', 0.86), trousers = std('#2b3338', 0.9);
+  for (const lx of [-2.28, -2.1]) addCyl(0.072, 0.085, 0.8, trousers, lx, floor1Y + 0.4, 14.0, { seg: 10, cast: false });
+  addCyl(0.2, 0.24, 0.64, jacket, -2.19, floor1Y + 1.08, 14.0, { seg: 12, cast: false });
+  addCyl(0.055, 0.065, 0.56, jacket, -2.45, floor1Y + 1.05, 14.0, { rz: -0.16, seg: 9, cast: false });
+  addCyl(0.055, 0.065, 0.54, jacket, -1.92, floor1Y + 1.34, 14.0, { rz: 1.1, seg: 9, cast: false });
+  addSphere(0.045, skin, -1.7, floor1Y + 1.58, 14.0, { ws: 10, hs: 8, cast: false });
+  addSphere(0.135, skin, -2.19, floor1Y + 1.55, 14.0, { ws: 12, hs: 10, cast: false });
+  addCyl(0.15, 0.15, 0.06, dark, -2.19, floor1Y + 1.67, 14.0, { seg: 14, cast: false });
+  addBox(0.2, 0.03, 0.18, dark, -2.19, floor1Y + 1.64, 13.87, { cast: false });
+  labelPlane('TÀI XẾ', 0.8, 0.2, -2.19, floor1Y + 2.05, 13.99, Math.PI, { bg: '#22343c', fg: '#f4ead4', border: '#bf9b62', radius: 14 });
   const taxiLight = new THREE.PointLight(0xffd26a, 8, 8, 1.8);
   taxiLight.position.set(0, floor1Y + 2.1, 14.1);
   scene.add(taxiLight);
@@ -144,5 +203,7 @@ export function buildLowerFloors(ctx) {
     floors: { 2: floor2Y, 1: floor1Y },
     taxi: { x: 0, z: 14.3, y: floor1Y },
     frontDoor: { x: 0, z: 5.55, y: floor1Y },
+    frontDoorPivot,
+    frontDoorCollider,
   };
 }

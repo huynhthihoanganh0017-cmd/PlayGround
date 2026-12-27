@@ -39,8 +39,8 @@
         <button class="bubble" data-floor="2"><b>02</b><span>Hành lang chung / Cầu thang</span></button>
         <button class="bubble" data-floor="1"><b>01</b><span>Sảnh &amp; taxi</span></button>
       </div>
-      <div class="minimap-wrap"><canvas id="minimap" width="600" height="330" aria-label="Sơ đồ tầng ba"></canvas></div>
-      <p class="map-note">Bong bóng chỉ là lớp phủ. Nhấn <b>M</b> hoặc <b>✕</b> để thoát bong bóng và tiếp tục đi trong góc nhìn thứ nhất.</p>
+      <div class="minimap-wrap"><canvas id="minimap" width="600" height="330" aria-label="Sơ đồ tầng hiện tại và tuyến thoát"></canvas></div>
+      <p class="map-note">Sơ đồ đổi theo tầng đang đứng. Bong bóng chỉ là lớp phủ — nhấn <b>M</b> hoặc <b>✕</b> để tiếp tục đi trong góc nhìn thứ nhất.</p>
     </aside>
 
     <section class="mission-card" aria-label="Nhiệm vụ">
@@ -83,11 +83,11 @@
       <div class="screen-panel intro-panel">
         <div class="eyebrow"><span>✦</span> MAP 01 · TẦNG BA NGÔI NHÀ</div>
         <h1>Tầng ba,<br><em>nhà mình.</em></h1>
-        <p>Bạn đứng trong căn hộ 3A, nơi mọi chuyến đi đều bắt đầu. Gom va li, vé xe và ảnh gia đình, mở cửa 3A, xuống qua tầng 2 và sảnh tầng 1, rồi ra đường bắt taxi trước khi hết 5 phút.</p>
+        <p>Bạn đứng trong căn hộ 3A, nơi mọi chuyến đi đều bắt đầu. Gom đủ va li, vé xe và ảnh gia đình trong các phòng, mở cửa 3A, xuống qua tầng 2 và sảnh tầng 1, mở cửa chính rồi ra đường bắt taxi trước khi hết 5 phút.</p>
         <div class="intro-meta">
           <span>◈ 3D · Góc nhìn thứ nhất</span>
-          <span>⌂ 4 không gian + hành lang</span>
-          <span>◷ 5 phút kể từ cửa 3A</span>
+          <span>⌂ Tầng 3 → tầng 2 → tầng 1 → taxi</span>
+          <span>◷ 5 phút kể từ khi mở cửa 3A</span>
         </div>
         <button id="start-btn" class="primary-btn">BƯỚC VÀO NHÀ <span>→</span></button>
         <div class="controls-caption">WASD / phím mũi tên di chuyển · Chuột nhìn quanh · E tương tác · Shift chạy · M bản đồ bong bóng</div>
@@ -110,13 +110,24 @@
       <div class="pause-card">
         <div class="eyebrow"><span>Ⅱ</span> TẠM DỪNG</div>
         <h2>Nghỉ một chút.</h2>
-        <p>Bạn đang ở <b>tầng 3 · nhà mình</b>. Mọi chuyển động đã dừng lại — cứ quay lại khi sẵn sàng.</p>
+        <p>Mọi chuyển động và đồng hồ đếm ngược đã dừng lại — cứ quay lại khi sẵn sàng.</p>
         <div class="pause-actions">
           <button id="resume-btn" class="primary-btn">TIẾP TỤC <span>→</span></button>
           <button id="pause-map-btn" class="ghost-btn">⌖ BẬT / TẮT BONG BÓNG</button>
           <button id="restart-btn" class="ghost-btn">↻ CHƠI LẠI TẦNG 3</button>
         </div>
         <div class="pause-keys">WASD di chuyển · Chuột nhìn · E tương tác · Shift chạy · M bản đồ · P tạm dừng</div>
+      </div>
+    </div>
+
+    <div id="result-screen" class="result-screen" aria-hidden="true">
+      <div class="result-card" id="result-card">
+        <div class="eyebrow" id="result-eyebrow"><span>✦</span> KẾT THÚC</div>
+        <h2 id="result-title">Kết thúc lượt chơi</h2>
+        <p id="result-message"></p>
+        <div class="result-actions">
+          <button id="result-restart-btn" class="primary-btn">↻ CHƠI LẠI TỪ TẦNG 3</button>
+        </div>
       </div>
     </div>
   </main>
