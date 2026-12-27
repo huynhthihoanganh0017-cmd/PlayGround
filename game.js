@@ -61,6 +61,35 @@ camera.rotation.order = 'YXZ';
 const world = buildWorld(scene, renderer, { mobile: isTouchDevice });
 const { colliders, props, lowerFloors } = world;
 
+/* Static scene: re-render the sun shadow map only when something moves or a floor is shown. */
+renderer.shadowMap.autoUpdate = false;
+const markShadowsDirty = () => { renderer.shadowMap.needsUpdate = true; };
+markShadowsDirty();
+
+function showFloor(floor) {
+  if (typeof world.setFloorVisibility === 'function') world.setFloorVisibility(floor);
+  markShadowsDirty();
+}
+
+/* If the browser cannot load the game or loses its WebGL context, explain what to do. */
+function showBootError(detail) {
+  const box = document.getElementById('boot-error');
+  if (!box) return;
+  if (detail) {
+    const line = box.querySelector('[data-boot-detail]');
+    if (line) line.textContent = detail;
+  }
+  box.classList.add('show');
+  box.setAttribute('aria-hidden', 'false');
+}
+window.addEventListener('error', (e) => {
+  if (!window.__karma && e && e.message) showBootError(`Chi tiết: ${e.message}`);
+});
+ui.canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  showBootError('WebGL tạm mất kết nối với card đồ họa. Hãy bấm “Tải lại” để vào lại nhà 3D.');
+});
+
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouchDevice ? 1.25 : 1.6));
@@ -148,7 +177,7 @@ const drag = { active: false, id: null, x: 0, y: 0 };
 
 /* ── HUD ──────────────────────────────────────────────── */
 ui.list.innerHTML = ITEM_ORDER.map((id) => (
-  `<div class="item-row" data-item="${id}"><span class="item-dot"></span><span>${props.items[id].name}</span></div>`
+  `<div class="item-row" data-item="${id}"><span class="item-dot"></span><span>${props.items[id].name}${props.items[id].where ? ` <small>· ${props.items[id].where}</small>` : ''}</span></div>`
 )).join('');
 const itemRows = new Map(ITEM_ORDER.map((id) => [id, ui.list.querySelector(`[data-item="${id}"]`)]));
 
@@ -186,7 +215,9 @@ function updateHUD() {
     text = 'Đủ đồ rồi — mở cửa 3A (nhấn E) để ra hành lang và bắt đầu 5 phút.';
     icon = '⌂';
   } else {
-    text = `Tìm đủ 3 món đồ trong nhà (còn ${ITEM_ORDER.length - count} món) rồi mở cửa 3A.`;
+    const missing = ITEM_ORDER.filter((id) => !state.collected[id])
+      .map((id) => `${props.items[id].name.toLowerCase()} (${props.items[id].where || 'trong nhà'})`);
+    text = `Còn thiếu ${missing.length} món: ${missing.join(', ')}. Gom đủ rồi mở cửa 3A.`;
     icon = '⌂';
   }
   ui.missionStep.textContent = text;
@@ -377,7 +408,7 @@ function findPrompt() {
       const ready = allItemsCollected();
       push({
         kind: 'door', x: -5.0, z: 3.16, r: 2.0, dotMin: 0.14,
-        label: ready ? 'Mở cửa 3A ra hành lang' : 'Cửa 3A · còn thiếu đồ',
+        label: ready ? 'Mở cửa 3A ra hành lang' : `Cửa 3A · còn thiếu ${ITEM_ORDER.filter((id) => !state.collected[id]).length} món`,
         skip: 'door',
       });
     }
@@ -440,6 +471,7 @@ function collectItem(id) {
   it.group.visible = false;
   if (it.collider) it.collider.enabled = false;
   state.collected[id] = true;
+  markShadowsDirty();
   setToast(`${it.name} — ${it.detail}`, 3200);
   toneMany([660, 880], 0.08, 'triangle', 0.05);
   updateHUD();
@@ -449,13 +481,16 @@ function collectItem(id) {
 function openDoor() {
   if (state.ended || state.doorOpen) return;
   if (!allItemsCollected()) {
-    setToast('Cửa 3A đang khóa — hãy gom đủ 3 món đồ trong nhà trước.', 3000);
+    const missing = ITEM_ORDER.filter((id) => !state.collected[id]);
+    const list = missing.map((id) => `${props.items[id].name.toLowerCase()} (${props.items[id].where || 'trong nhà'})`).join(', ');
+    setToast(`Cửa 3A đang khóa — còn thiếu ${missing.length} món: ${list}.`, 4200);
     tone(140, 0.08, 'square', 0.028, 0);
     return;
   }
   state.doorOpen = true;
   state.escapeStarted = true;
   state.escapeRemaining = 300;
+  markShadowsDirty();
   state.escapeTimedOut = false;
   state.escapeOutcome = null;
   updateEscapeTimer();
@@ -577,6 +612,7 @@ function performInteract() {
     state.x = 8.95;
     state.z = 4.37;
     state.yaw = Math.PI;
+    showFloor(2);
     setToast('Tầng 2 · sân thang chung. Hãy đi xuống cầu thang phía đông.', 3200);
     toneMany([392, 523], 0.09, 'triangle', 0.04);
     updateHUD();
@@ -585,6 +621,7 @@ function performInteract() {
     state.x = 8.95;
     state.z = 4.37;
     state.yaw = Math.PI;
+    showFloor(1);
     setToast('Tầng 1 · sảnh chung. Ra cửa chính rồi đi tới taxi.', 3200);
     toneMany([392, 523], 0.09, 'triangle', 0.04);
     updateHUD();
@@ -607,6 +644,7 @@ function updateDoor(dt) {
     const e = 1 - Math.pow(1 - t, 3);
     props.doorPivot.rotation.y = -1.62 * e;
     if (t > 0.16) props.doorCollider.enabled = false;
+    markShadowsDirty();
   }
   if (state.frontDoorOpen && state.frontDoorT < 1) {
     state.frontDoorT = Math.min(1, state.frontDoorT + dt * 1.8);
@@ -614,6 +652,7 @@ function updateDoor(dt) {
     const e = 1 - Math.pow(1 - t, 3);
     lowerFloors.frontDoorPivot.rotation.y = -1.62 * e;
     if (t > 0.16) lowerFloors.frontDoorCollider.enabled = false;
+    markShadowsDirty();
   }
 }
 
@@ -685,6 +724,7 @@ function resetGame() {
   state.playTime = 0;
   state.floor = 3;
   state.zone = 'hall';
+  showFloor(3);
   state.hallGreeted = false;
   state.escapeStarted = false;
   state.escapeRemaining = 300;
@@ -711,6 +751,7 @@ function resetGame() {
   document.body.classList.remove('paused');
   updateZone();
   updateHUD();
+  markShadowsDirty();
 }
 
 function startGame() {
@@ -952,3 +993,8 @@ requestAnimationFrame(frame);
 
 /* debug handle for automated checks */
 window.__karma = { state, scene, camera, world, props, toggleMap, setPaused, toggleSound, renderer };
+const bootErrorBox = document.getElementById('boot-error');
+if (bootErrorBox) {
+  bootErrorBox.classList.remove('show');
+  bootErrorBox.setAttribute('aria-hidden', 'true');
+}

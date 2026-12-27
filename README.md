@@ -23,11 +23,23 @@ Bản dựng 3D góc nhìn thứ nhất, chơi trực tiếp trong trình duyệ
 
 ### Chơi ngay
 
-Mở `index.html` qua máy chủ tĩnh bất kỳ, hoặc chạy:
+Mở trực tiếp `index.html` (bản đóng gói `app.bundle.js` chạy được cả khi mở tệp từ ổ đĩa), hoặc chạy máy chủ tĩnh:
 
 ```bash
 ./start.sh   # máy chủ tĩnh tại http://localhost:3000
 ```
+
+Trang có sẵn màn hình báo lỗi thân thiện kèm nút **Tải lại** nếu trình duyệt chưa bật WebGL hoặc tệp game không tải được. Nếu bản xem trước còn hiển thị phiên bản cũ, hãy tải lại trang (Ctrl/Cmd + Shift + R); các tệp JS/CSS đều có tham số phiên bản chống cache.
+
+### Cập nhật bản đóng gói
+
+Mã nguồn chính nằm trong các tệp module (`game.js`, `world.js`, `apartment.js`, `hallway.js`, `lowerfloors.js`, `exterior.js`, `furniture.js`, `textures.js`, `minimap.js`). Sau khi sửa mã nguồn, dựng lại `app.bundle.js`:
+
+```bash
+esbuild game.js --bundle --format=iife --minify --target=es2020 --outfile=app.bundle.js
+```
+
+Sau đó tăng tham số `?v=` của `app.bundle.js` và `style.css` trong `index.html`.
 
 ### Điều khiển
 
@@ -45,8 +57,8 @@ Trò chơi tự tạm dừng khi mất khóa con trỏ, chuyển sang tab khác 
 ### Nội dung Map 01 · Tầng 3
 
 - Bạn bắt đầu trong căn hộ **3A** (góc trên trái của tầng ba), giữa phòng khách, bếp, phòng ngủ và nhà tắm.
-- Gom đủ **3 món đồ**: va li về quê (phòng ngủ), vé xe khách (bàn ăn) và ảnh gia đình (kệ TV). Mỗi món có dấu chỉ đường và gợi ý tương tác riêng.
-- Nhấn **E** tại cửa 3A để mở cánh cửa duy nhất ra **hành lang tầng ba**. Chỉ khi đã gom đủ 3 món và mở cửa 3A mới có thể xuống cầu thang tại **(9.62, 4.37)** sang tầng 2.
+- Gom đủ **3 món đồ**: va li về quê (phòng ngủ), vé xe khách (bàn ăn) và ảnh gia đình (kệ TV). Mỗi món có dấu chỉ đường phát sáng và gợi ý tương tác riêng; HUD nhiệm vụ ghi rõ vị trí từng món còn thiếu.
+- Nhấn **E** tại cửa 3A để mở cánh cửa duy nhất ra **hành lang tầng ba**. Nếu còn thiếu đồ, thông báo liệt kê đúng những món còn thiếu và nơi tìm. Chỉ khi đã gom đủ 3 món và mở cửa 3A mới có thể xuống cầu thang tại **(9.62, 4.37)** sang tầng 2.
 - Kế tiếp đi tới cầu thang tầng 2 tại **(8.95, 4.37)** để xuống sảnh tầng 1, ra **cửa chính** tại **(0, 5.55)** và tới **taxi** tại **(0, 14.3)** để hoàn tất thoát.
 - Đồng hồ **5 phút** bắt đầu ngay khi cửa 3A mở. Tạm dừng, mở bản đồ, đổi tab hoặc rời cửa sổ sẽ dừng cuộc chơi và đồng hồ; nhấn E tại taxi trước khi hết giờ để hoàn tất.
 - **Bản đồ bong bóng** (`M`) là lớp phủ có thể đóng/mở bất cứ lúc nào; đóng bong bóng để tiếp tục đi trong không gian 3D thật. Bản đồ có sơ đồ tầng và vị trí/hướng nhìn của nhân vật.
@@ -64,7 +76,8 @@ Trò chơi tự tạm dừng khi mất khóa con trỏ, chuyển sang tab khác 
 
 | Tệp | Vai trò |
 | --- | --- |
-| `index.html`, `style.css` | Giao diện, HUD, bong bóng, màn hình giới thiệu/tạm dừng |
+| `index.html`, `style.css` | Giao diện, HUD, bong bóng, màn hình giới thiệu/tạm dừng, màn hình báo lỗi tải game |
+| `app.bundle.js` | Bản đóng gói một tệp của toàn bộ game (Three.js + mã nguồn), dùng trực tiếp trong `index.html` |
 | `game.js` | Vòng lặp trò chơi, điều khiển, va chạm, tương tác, tạm dừng, âm thanh |
 | `world.js` | Nền, tường, cửa sổ, ánh sáng và lắp ghép thế giới |
 | `apartment.js` | Căn hộ 3A: phòng khách, bếp, phòng ngủ, nhà tắm |
@@ -76,4 +89,4 @@ Trò chơi tự tạm dừng khi mất khóa con trỏ, chuyển sang tab khác 
 
 ### Ghi chú phạm vi
 
-Bản dựng này hoàn thiện **Map 01 — Nhà mình** gồm căn hộ 3A, hành lang tầng 3, tầng 2, cầu thang, sảnh tầng 1, cửa chính, sân – cổng – taxi và phần cảnh nền sân thượng/mặt tiền. Bản đồ tham chiếu `https://link.3dmodelingapp.info/invite` không cung cấp mô hình GLB có thể tải trực tiếp, nên không gian được dựng lại theo bộ ảnh tham chiếu hôm nay (tầng thượng, tầng 2, tầng 1, cầu thang, tầng trệt và cửa trước). Nếu cần khớp chính xác hơn, hãy gửi thêm ảnh rõ nét hoặc tệp GLB/OBJ/FBX.
+Bản dựng này hoàn thiện **Map 01 — Nhà mình** gồm căn hộ 3A, hành lang tầng 3, tầng 2, cầu thang, sảnh tầng 1, cửa chính, sân – cổng – taxi và phần cảnh nền sân thượng/mặt tiền. Để cảnh chạy mượt trên thiết bị yếu, chỉ tầng người chơi đang đứng (cùng khu cầu thang và ngoại thất khi ở dưới) được gửi tới GPU; bản đồ bóng đổ tĩnh chỉ vẽ lại khi cửa mở, nhặt đồ hoặc đổi tầng. Bản đồ tham chiếu `https://link.3dmodelingapp.info/invite` không cung cấp mô hình GLB có thể tải trực tiếp, nên không gian được dựng lại theo bộ ảnh tham chiếu hôm nay (tầng thượng, tầng 2, tầng 1, cầu thang, tầng trệt và cửa trước). Nếu cần khớp chính xác hơn, hãy gửi thêm ảnh rõ nét hoặc tệp GLB/OBJ/FBX.
