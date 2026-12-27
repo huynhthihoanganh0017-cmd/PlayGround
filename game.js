@@ -53,7 +53,7 @@ const camera = new THREE.PerspectiveCamera(69, 16 / 9, 0.05, 70);
 camera.rotation.order = 'YXZ';
 
 const world = buildWorld(scene, renderer, { mobile: isTouchDevice });
-const { colliders, props } = world;
+const { colliders, props, lowerFloors } = world;
 
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
@@ -125,6 +125,10 @@ const state = {
   wasLocked: false,
   suppressPause: false,
   hallGreeted: false,
+  floor: 3,
+  escapeStarted: false,
+  escapeRemaining: 300,
+  escapeTimedOut: false,
 };
 
 const keys = new Set();
@@ -233,6 +237,10 @@ function collides(x, z) {
   for (let i = 0; i < colliders.length; i++) {
     const c = colliders[i];
     if (!c.enabled) continue;
+    if (c.minY !== undefined && c.maxY !== undefined) {
+      const floorY = state.floor === 3 ? 0 : (state.floor === 2 ? lowerFloors.floors[2] : lowerFloors.floors[1]);
+      if (floorY + 0.15 < c.minY || floorY - 0.15 > c.maxY) continue;
+    }
     if (x + r < c.minX || x - r > c.maxX || z + r < c.minZ || z - r > c.maxZ) continue;
     const nx = clamp(x, c.minX, c.maxX);
     const nz = clamp(z, c.minZ, c.maxZ);
@@ -246,8 +254,13 @@ function moveWithCollision(dx, dz) {
   if (!collides(nx, state.z)) state.x = nx;
   const nz = state.z + dz;
   if (!collides(state.x, nz)) state.z = nz;
-  state.x = clamp(state.x, -9.7, 9.7);
-  state.z = clamp(state.z, -4.95, 5.32);
+  if (state.floor === 3) {
+    state.x = clamp(state.x, -9.7, 9.7);
+    state.z = clamp(state.z, -4.95, 5.32);
+  } else {
+    state.x = clamp(state.x, -9.7, 9.7);
+    state.z = state.floor === 2 ? clamp(state.z, -5.05, 5.45) : clamp(state.z, -5.05, 15.6);
+  }
 }
 
 function updatePlayer(dt) {
@@ -322,7 +335,14 @@ function findPrompt() {
     const l = LOCKED_SPOTS[id];
     push({ kind: 'locked', id, x: l.x, z: l.z, r: 1.9, dotMin: 0.2, label: `Kiểm tra ${l.label}`, skip: id });
   }
-  push({ kind: 'stair', x: 9.62, z: 4.37, r: 1.85, dotMin: 0.2, label: 'Cầu thang xuống tầng 2', skip: null });
+  if (state.floor === 3) {
+    push({ kind: 'stair', x: 9.62, z: 4.37, r: 1.85, dotMin: 0.2, label: 'Cầu thang xuống tầng 2', skip: null });
+  } else if (state.floor === 2) {
+    push({ kind: 'stair-down', x: 8.95, z: 4.37, r: 1.85, dotMin: 0.2, label: 'Đi xuống tầng 1', skip: null });
+  } else {
+    push({ kind: 'front-door', x: lowerFloors.frontDoor.x, z: lowerFloors.frontDoor.z, r: 2.0, dotMin: 0.2, label: 'Ra khỏi cửa chính', skip: null });
+    push({ kind: 'taxi', x: lowerFloors.taxi.x, z: lowerFloors.taxi.z, r: 2.1, dotMin: 0.2, label: 'Lên taxi', skip: null });
+  }
 
   let best = null, bestScore = Infinity;
   for (const c of cands) {
@@ -376,7 +396,10 @@ function collectItem(id) {
 function openDoor() {
   if (state.doorOpen) return;
   state.doorOpen = true;
-  setToast('Cửa 3A đã mở — bước ra hành lang tầng 3.', 3200);
+  state.escapeStarted = true;
+  state.escapeRemaining = 300;
+  ui.escapeTimer?.classList.remove('hidden');
+  setToast('Cửa 3A đã mở — năm phút bắt đầu. Chạy xuống cầu thang tầng 2!', 3600);
   tone(190, 0.28, 'sawtooth', 0.028, 0);
   tone(130, 0.4, 'sine', 0.045, 0.14);
   updateHUD();
@@ -400,8 +423,31 @@ function performInteract() {
     tone(140, 0.07, 'square', 0.03, 0);
     tone(110, 0.08, 'square', 0.03, 0.1);
   } else if (p.kind === 'stair') {
-    setToast('Cầu thang xuống tầng 2 sẽ mở ở chương tiếp theo. Tầng 3 đã sẵn sàng.', 3600);
-    tone(220, 0.12, 'sine', 0.035, 0);
+    if (!state.doorOpen || !ITEM_ORDER.every((id) => state.collected[id])) {
+      setToast('Chỉ xuống cầu thang sau khi gom đủ đồ và mở cửa 3A.', 2800);
+      return;
+    }
+    state.floor = 2;
+    state.x = 8.95;
+    state.z = 4.37;
+    state.yaw = Math.PI;
+    setToast('Tầng 2 · sân thang chung. Hãy đi xuống cầu thang phía đông.', 3200);
+    toneMany([392, 523], 0.09, 'triangle', 0.04);
+  } else if (p.kind === 'stair-down') {
+    state.floor = 1;
+    state.x = 8.95;
+    state.z = 4.37;
+    state.yaw = Math.PI;
+    setToast('Tầng 1 · sảnh chung. Ra cửa chính rồi đi tới taxi.', 3200);
+    toneMany([392, 523], 0.09, 'triangle', 0.04);
+  } else if (p.kind === 'front-door') {
+    setToast('Cửa chính đã mở. Hãy đi thẳng ra đường, tới taxi phía nam.', 2800);
+  } else if (p.kind === 'taxi') {
+    if (!state.escapeStarted) {
+      setToast('Lộ trình thoát chưa bắt đầu. Ra khỏi cửa chính trước.', 2600);
+    } else {
+      completeEscape();
+    }
   }
   refreshPrompt();
 }

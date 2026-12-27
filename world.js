@@ -3,6 +3,7 @@ import {
   woodTexture, tilesTexture, bathTileTexture, skyTexture, signTexture, rugTexture,
 } from './textures.js';
 import { buildProps } from './furniture.js';
+import { buildLowerFloors } from './lowerfloors.js';
 
 export const EYE_HEIGHT = 1.62;
 export const PLAYER_RADIUS = 0.26;
@@ -270,6 +271,7 @@ export function buildWorld(scene, renderer, { mobile = false } = {}) {
     std, basic, M, T,
   };
   const props = buildProps(kit);
+  const lowerFloors = buildLowerFloors(kit);
 
-  return { colliders, props, T, M, lights, sun };
+  return { colliders, props, lowerFloors, T, M, lights, sun };
 }
