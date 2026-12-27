@@ -32,6 +32,11 @@ const ui = {
   resumeBtn: $('#resume-btn'),
   restartBtn: $('#restart-btn'),
   escapeTimer: $('#escape-timer'),
+  result: $('#result-screen'),
+  resultEyebrow: $('#result-eyebrow'),
+  resultTitle: $('#result-title'),
+  resultMessage: $('#result-message'),
+  resultRestartBtn: $('#result-restart-btn'),
   pauseMapBtn: $('#pause-map-btn'),
   soundBtn: $('#sound-toggle'),
   useBtn: $('#touch-use'),
@@ -130,6 +135,10 @@ const state = {
   escapeStarted: false,
   escapeRemaining: 300,
   escapeTimedOut: false,
+  escapeOutcome: null,
+  ended: false,
+  frontDoorOpen: false,
+  frontDoorT: 0,
 };
 
 const keys = new Set();
@@ -160,18 +169,24 @@ function updateHUD() {
   }
   const all = count === ITEM_ORDER.length;
   let text, icon, done = false;
-  if (all && state.doorOpen) {
-    text = 'Sẵn sàng thoát: cầu thang xuống tầng 2 ở cuối hành lang.';
+  if (state.escapeOutcome === 'success') {
+    text = 'Thoát thành công — bạn đã lên taxi về quê.';
+    icon = '✓';
+    done = true;
+  } else if (state.escapeOutcome === 'timeout') {
+    text = 'Hết giờ trước khi lên taxi. Chơi lại từ tầng 3.';
+    icon = '✕';
+  } else if (all && state.doorOpen) {
+    text = state.floor === 3
+      ? 'Sẵn sàng thoát: cầu thang xuống tầng 2 ở cuối hành lang.'
+      : 'Cửa 3A đã mở — tiếp tục theo tuyến thoát xuống tầng 2, tầng 1 và taxi.';
     icon = '✓';
     done = true;
   } else if (all) {
-    text = 'Đủ đồ rồi — mở cửa 3A (nhấn E) để ra hành lang.';
+    text = 'Đủ đồ rồi — mở cửa 3A (nhấn E) để ra hành lang và bắt đầu 5 phút.';
     icon = '⌂';
-  } else if (state.doorOpen) {
-    text = `Cửa đã mở. Còn ${ITEM_ORDER.length - count} món trong nhà — quay lại lấy nốt.`;
-    icon = '↺';
   } else {
-    text = 'Tìm đủ 3 món đồ, rồi mở cửa 3A ra hành lang.';
+    text = `Tìm đủ 3 món đồ trong nhà (còn ${ITEM_ORDER.length - count} món) rồi mở cửa 3A.`;
     icon = '⌂';
   }
   ui.missionStep.textContent = text;
@@ -180,10 +195,25 @@ function updateHUD() {
 }
 
 function updateZone() {
-  const zone = state.z > 3.25 ? 'hall' : 'home';
-  if (zone === state.zone) return;
-  state.zone = zone;
-  ui.floor.textContent = zone === 'hall' ? 'TẦNG 3 · HÀNH LANG' : 'TẦNG 3 · NHÀ MÌNH';
+  let zone = 'home';
+  let label = 'TẦNG 3 · NHÀ MÌNH';
+  if (state.floor === 3) {
+    zone = state.z > 3.25 ? 'hall' : 'home';
+    label = zone === 'hall' ? 'TẦNG 3 · HÀNH LANG' : 'TẦNG 3 · NHÀ MÌNH';
+  } else if (state.floor === 2) {
+    zone = 'floor2';
+    label = 'TẦNG 2 · HÀNH LANG CHUNG';
+  } else {
+    zone = state.z > 5.8 ? 'street' : 'floor1';
+    label = zone === 'street' ? 'TẦNG 1 · RA ĐƯỜNG TAXI' : 'TẦNG 1 · SẢNH CHUNG';
+  }
+  if (zone !== state.zone) {
+    state.zone = zone;
+    ui.floor.textContent = label;
+  }
+  for (const b of ui.bubbles) {
+    b.classList.toggle('active', Number(b.dataset.floor) === state.floor);
+  }
   if (zone === 'hall' && !state.hallGreeted) {
     state.hallGreeted = true;
     setToast('Bạn đã ra hành lang tầng 3. Cửa 3B, 3C đang khóa — cầu thang ở cuối dãy.', 3600);
@@ -197,7 +227,12 @@ function drawMinimap() {
   drawPlan(g, c.width, c.height, {
     player: { x: state.x, z: state.z, yaw: state.yaw },
     doorOpen: state.doorT > 0.4,
+    floor: state.floor,
+    frontDoorOpen: state.frontDoorOpen,
+    escapeStarted: state.escapeStarted,
+    escapeOutcome: state.escapeOutcome,
   });
+  c.setAttribute('aria-label', `Sơ đồ tầng ${state.floor} và tuyến thoát`);
 }
 function drawIntroPlan() {
   const c = ui.introPlan;
@@ -209,7 +244,7 @@ function drawIntroPlan() {
 }
 
 function toggleMap(force) {
-  if (!state.started) return;
+  if (!state.started || state.ended) return;
   const open = force !== undefined ? force : !state.mapOpen;
   if (open === state.mapOpen) return;
   state.mapOpen = open;
@@ -233,15 +268,19 @@ function toggleMap(force) {
 }
 
 /* ── collision & movement ─────────────────────────────── */
+function currentFloorY() {
+  return state.floor === 3 ? 0 : (state.floor === 2 ? lowerFloors.floors[2] : lowerFloors.floors[1]);
+}
+function colliderOnCurrentFloor(c) {
+  if (c.minY === undefined || c.maxY === undefined) return true;
+  const fy = currentFloorY();
+  return !(fy + 0.15 < c.minY || fy - 0.15 > c.maxY);
+}
 function collides(x, z) {
   const r = PLAYER_RADIUS;
   for (let i = 0; i < colliders.length; i++) {
     const c = colliders[i];
-    if (!c.enabled) continue;
-    if (c.minY !== undefined && c.maxY !== undefined) {
-      const floorY = state.floor === 3 ? 0 : (state.floor === 2 ? lowerFloors.floors[2] : lowerFloors.floors[1]);
-      if (floorY + 0.15 < c.minY || floorY - 0.15 > c.maxY) continue;
-    }
+    if (!c.enabled || !colliderOnCurrentFloor(c)) continue;
     if (x + r < c.minX || x - r > c.maxX || z + r < c.minZ || z - r > c.maxZ) continue;
     const nx = clamp(x, c.minX, c.maxX);
     const nz = clamp(z, c.minZ, c.maxZ);
@@ -310,7 +349,7 @@ function segHitsBox(x1, z1, x2, z2, c) {
 function hasLineOfSight(tx, tz, skipOwner) {
   for (let i = 0; i < colliders.length; i++) {
     const c = colliders[i];
-    if (!c.enabled || c.blocksSight === false) continue;
+    if (!c.enabled || c.blocksSight === false || !colliderOnCurrentFloor(c)) continue;
     if (skipOwner && c.owner === skipOwner) continue;
     if (segHitsBox(state.x, state.z, tx, tz, c)) return false;
   }
@@ -319,29 +358,42 @@ function hasLineOfSight(tx, tz, skipOwner) {
 
 const LOCKED_SPOTS = { door3b: { x: 0.6, z: 3.2, label: 'Cửa 3B' }, door3c: { x: 6.2, z: 3.2, label: 'Cửa 3C' } };
 
+function allItemsCollected() {
+  return ITEM_ORDER.every((id) => state.collected[id]);
+}
+
 function findPrompt() {
   const fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
   const cands = [];
   const push = (c) => cands.push(c);
 
-  for (const id of ITEM_ORDER) {
-    const it = props.items[id];
-    if (it.collected || state.collected[id]) continue;
-    push({ kind: 'item', id, x: it.pos.x, z: it.pos.z, r: 1.62, dotMin: 0.42, label: it.prompt, skip: id });
-  }
-  if (!state.doorOpen) {
-    push({ kind: 'door', x: -5.0, z: 3.16, r: 2.0, dotMin: 0.14, label: 'Mở cửa ra hành lang', skip: 'door' });
-  }
-  for (const id of ['door3b', 'door3c']) {
-    const l = LOCKED_SPOTS[id];
-    push({ kind: 'locked', id, x: l.x, z: l.z, r: 1.9, dotMin: 0.2, label: `Kiểm tra ${l.label}`, skip: id });
+  if (state.floor === 3) {
+    for (const id of ITEM_ORDER) {
+      const it = props.items[id];
+      if (it.collected || state.collected[id]) continue;
+      push({ kind: 'item', id, x: it.pos.x, z: it.pos.z, r: 1.62, dotMin: 0.42, label: it.prompt, skip: id });
+    }
+    if (!state.doorOpen) {
+      const ready = allItemsCollected();
+      push({
+        kind: 'door', x: -5.0, z: 3.16, r: 2.0, dotMin: 0.14,
+        label: ready ? 'Mở cửa 3A ra hành lang' : 'Cửa 3A · còn thiếu đồ',
+        skip: 'door',
+      });
+    }
+    for (const id of ['door3b', 'door3c']) {
+      const l = LOCKED_SPOTS[id];
+      push({ kind: 'locked', id, x: l.x, z: l.z, r: 1.9, dotMin: 0.2, label: `Kiểm tra ${l.label}`, skip: id });
+    }
   }
   if (state.floor === 3) {
     push({ kind: 'stair', x: 9.62, z: 4.37, r: 1.85, dotMin: 0.2, label: 'Cầu thang xuống tầng 2', skip: null });
   } else if (state.floor === 2) {
     push({ kind: 'stair-down', x: 8.95, z: 4.37, r: 1.85, dotMin: 0.2, label: 'Đi xuống tầng 1', skip: null });
   } else {
-    push({ kind: 'front-door', x: lowerFloors.frontDoor.x, z: lowerFloors.frontDoor.z, r: 2.0, dotMin: 0.2, label: 'Ra khỏi cửa chính', skip: null });
+    if (!state.frontDoorOpen) {
+      push({ kind: 'front-door', x: lowerFloors.frontDoor.x, z: lowerFloors.frontDoor.z, r: 2.0, dotMin: 0.2, label: 'Ra khỏi cửa chính', skip: 'frontdoor' });
+    }
     push({ kind: 'taxi', x: lowerFloors.taxi.x, z: lowerFloors.taxi.z, r: 2.1, dotMin: 0.2, label: 'Lên taxi', skip: null });
   }
 
@@ -360,7 +412,7 @@ function findPrompt() {
 }
 
 function refreshPrompt() {
-  const p = state.started && !state.paused && !state.mapOpen ? findPrompt() : null;
+  const p = state.started && !state.paused && !state.ended && !state.mapOpen ? findPrompt() : null;
   const changed = (p && p.label) !== (state.prompt && state.prompt.label);
   state.prompt = p;
   if (p) {
@@ -395,11 +447,17 @@ function collectItem(id) {
 }
 
 function openDoor() {
-  if (state.doorOpen) return;
+  if (state.ended || state.doorOpen) return;
+  if (!allItemsCollected()) {
+    setToast('Cửa 3A đang khóa — hãy gom đủ 3 món đồ trong nhà trước.', 3000);
+    tone(140, 0.08, 'square', 0.028, 0);
+    return;
+  }
   state.doorOpen = true;
   state.escapeStarted = true;
   state.escapeRemaining = 300;
   state.escapeTimedOut = false;
+  state.escapeOutcome = null;
   updateEscapeTimer();
   ui.escapeTimer?.classList.remove('hidden');
   setToast('Cửa 3A đã mở — năm phút bắt đầu. Chạy xuống cầu thang tầng 2!', 3600);
@@ -407,6 +465,15 @@ function openDoor() {
   tone(130, 0.4, 'sine', 0.045, 0.14);
   updateHUD();
   checkComplete();
+}
+
+function openFrontDoor() {
+  if (state.ended || state.frontDoorOpen) return;
+  state.frontDoorOpen = true;
+  setToast('Cửa chính đã mở. Hãy đi thẳng ra đường, tới taxi phía nam.', 3000);
+  tone(190, 0.24, 'sawtooth', 0.025, 0);
+  tone(140, 0.32, 'sine', 0.04, 0.12);
+  refreshPrompt();
 }
 
 function formatEscapeTime(seconds) {
@@ -420,34 +487,73 @@ function updateEscapeTimer() {
   if (!ui.escapeTimer) return;
   const value = ui.escapeTimer.querySelector('b');
   if (value) value.textContent = formatEscapeTime(state.escapeRemaining);
-  ui.escapeTimer.classList.toggle('urgent', state.escapeStarted && state.escapeRemaining <= 60);
+  ui.escapeTimer.classList.toggle('urgent', state.escapeStarted && !state.ended && state.escapeRemaining <= 60);
+}
+
+function finishEscape(outcome) {
+  const success = outcome === 'success';
+  state.ended = true;
+  state.escapeOutcome = outcome;
+  state.paused = false;
+  state.prompt = null;
+  keys.clear();
+  drag.active = false;
+  drag.id = null;
+  lookTouch.clear();
+  resetJoystick();
+  ui.prompt.classList.remove('show');
+  ui.toast.classList.remove('show');
+  state.toastUntil = 0;
+  state.mapOpen = false;
+  ui.map.classList.add('hidden');
+  ui.mapToggle.classList.remove('on');
+  ui.mapToggle.setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('paused', 'intro');
+  document.body.classList.add('playing');
+  ui.pause.classList.remove('show');
+  ui.pause.setAttribute('aria-hidden', 'true');
+  if (document.pointerLockElement === ui.canvas) {
+    state.suppressPause = true;
+    document.exitPointerLock();
+  }
+  if (ui.result) {
+    ui.result.classList.remove('success', 'fail');
+    ui.result.classList.add('show', success ? 'success' : 'fail');
+    ui.result.setAttribute('aria-hidden', 'false');
+  }
+  if (ui.resultEyebrow) {
+    ui.resultEyebrow.innerHTML = success
+      ? '<span>✦</span> THOÁT THÀNH CÔNG'
+      : '<span>◷</span> HẾT GIỜ';
+  }
+  if (ui.resultTitle) ui.resultTitle.textContent = success ? 'Kịp lên taxi.' : 'Trễ mất rồi.';
+  if (ui.resultMessage) {
+    ui.resultMessage.innerHTML = success
+      ? `Bạn đã rời ngôi nhà và lên taxi với <b>${formatEscapeTime(state.escapeRemaining)}</b> còn lại. Hành trình về quê bắt đầu.`
+      : 'Đồng hồ đã về <b>00:00</b> trước khi bạn kịp lên taxi. Hãy chơi lại từ tầng 3 và thử tuyến thoát nhanh hơn.';
+  }
+  updateEscapeTimer();
+  updateHUD();
+  if (success) toneMany([523, 659, 784, 1047], 0.11, 'triangle', 0.055);
+  else toneMany([220, 174, 130], 0.16, 'square', 0.04);
 }
 
 function completeEscape() {
-  if (!state.escapeStarted || state.escapeTimedOut) return;
+  if (!state.escapeStarted || state.escapeTimedOut || state.completed || state.ended) return;
   state.completed = true;
   state.escapeRemaining = Math.max(0, state.escapeRemaining);
-  updateEscapeTimer();
-  setPaused(true);
-  ui.pause.classList.remove('show');
-  ui.pause.setAttribute('aria-hidden', 'true');
-  ui.toast.classList.remove('show');
-  setToast(`Thoát thành công — bạn lên taxi còn ${formatEscapeTime(state.escapeRemaining)}!`, 9000);
-  toneMany([523, 659, 784, 1047], 0.11, 'triangle', 0.055);
+  finishEscape('success');
 }
 
 function expireEscape() {
-  if (!state.escapeStarted || state.escapeTimedOut) return;
+  if (!state.escapeStarted || state.escapeTimedOut || state.completed || state.ended) return;
   state.escapeTimedOut = true;
   state.escapeRemaining = 0;
-  updateEscapeTimer();
-  setPaused(true);
-  setToast('Hết giờ — tuyến thoát thất bại. Chơi lại để ra khỏi ngôi nhà.', 9000);
-  toneMany([220, 174, 130], 0.16, 'square', 0.04);
+  finishEscape('timeout');
 }
 
 function performInteract() {
-  if (!state.started || state.paused) return;
+  if (!state.started || state.paused || state.ended || state.mapOpen) return;
   refreshPrompt();
   const p = state.prompt;
   if (!p) return;
@@ -481,25 +587,31 @@ function performInteract() {
     setToast('Tầng 1 · sảnh chung. Ra cửa chính rồi đi tới taxi.', 3200);
     toneMany([392, 523], 0.09, 'triangle', 0.04);
   } else if (p.kind === 'front-door') {
-    setToast('Cửa chính đã mở. Hãy đi thẳng ra đường, tới taxi phía nam.', 2800);
+    openFrontDoor();
   } else if (p.kind === 'taxi') {
-    if (!state.escapeStarted) {
-      setToast('Lộ trình thoát chưa bắt đầu. Ra khỏi cửa chính trước.', 2600);
+    if (!state.escapeStarted || !state.frontDoorOpen) {
+      setToast('Hãy mở cửa chính và ra khỏi sảnh trước khi lên taxi.', 2600);
     } else {
       completeEscape();
     }
   }
-  refreshPrompt();
+  if (!state.ended) refreshPrompt();
 }
 
 function updateDoor(dt) {
-  if (!state.doorOpen) return;
-  if (state.doorT < 1) {
+  if (state.doorOpen && state.doorT < 1) {
     state.doorT = Math.min(1, state.doorT + dt * 1.5);
     const t = state.doorT;
     const e = 1 - Math.pow(1 - t, 3);
     props.doorPivot.rotation.y = -1.62 * e;
     if (t > 0.16) props.doorCollider.enabled = false;
+  }
+  if (state.frontDoorOpen && state.frontDoorT < 1) {
+    state.frontDoorT = Math.min(1, state.frontDoorT + dt * 1.8);
+    const t = state.frontDoorT;
+    const e = 1 - Math.pow(1 - t, 3);
+    lowerFloors.frontDoorPivot.rotation.y = -1.62 * e;
+    if (t > 0.16) lowerFloors.frontDoorCollider.enabled = false;
   }
 }
 
@@ -521,7 +633,7 @@ function resetJoystick() {
 }
 
 function setPaused(p) {
-  if (!state.started || state.paused === p) return;
+  if (!state.started || state.ended || state.paused === p) return;
   state.paused = p;
   document.body.classList.toggle('paused', p);
   document.body.classList.toggle('playing', !p);
@@ -556,6 +668,10 @@ function resetGame() {
   state.doorT = 0;
   props.doorPivot.rotation.y = 0;
   props.doorCollider.enabled = true;
+  state.frontDoorOpen = false;
+  state.frontDoorT = 0;
+  lowerFloors.frontDoorPivot.rotation.y = 0;
+  lowerFloors.frontDoorCollider.enabled = true;
   state.x = SPAWN.x;
   state.z = SPAWN.z;
   state.yaw = SPAWN.yaw;
@@ -571,10 +687,26 @@ function resetGame() {
   state.escapeStarted = false;
   state.escapeRemaining = 300;
   state.escapeTimedOut = false;
+  state.escapeOutcome = null;
+  state.ended = false;
+  state.mapOpen = false;
+  ui.map.classList.add('hidden');
+  ui.mapToggle.classList.remove('on');
+  ui.mapToggle.setAttribute('aria-expanded', 'false');
+  keys.clear();
+  drag.active = false;
+  drag.id = null;
+  lookTouch.clear();
+  state.paused = false;
   ui.escapeTimer?.classList.remove('urgent');
   updateEscapeTimer();
   ui.escapeTimer?.classList.add('hidden');
   ui.prompt.classList.remove('show');
+  if (ui.result) {
+    ui.result.classList.remove('show', 'success', 'fail');
+    ui.result.setAttribute('aria-hidden', 'true');
+  }
+  document.body.classList.remove('paused');
   updateZone();
   updateHUD();
 }
@@ -602,13 +734,13 @@ function startGame() {
 
 function restartGame() {
   resetGame();
-  if (state.paused) {
-    state.paused = false;
-    document.body.classList.remove('paused');
-    document.body.classList.add('playing');
-    ui.pause.classList.remove('show');
-    ui.pause.setAttribute('aria-hidden', 'true');
-  }
+  state.started = true;
+  state.paused = false;
+  document.body.classList.remove('paused', 'intro');
+  document.body.classList.add('playing');
+  ui.screen.classList.remove('visible');
+  ui.pause.classList.remove('show');
+  ui.pause.setAttribute('aria-hidden', 'true');
   requestLock();
   refreshPrompt();
   setToast('Bắt đầu lại tầng 3 · nhà mình.', 2200);
@@ -619,6 +751,7 @@ ui.startBtn.addEventListener('click', startGame);
 ui.pauseBtn.addEventListener('click', () => setPaused(!state.paused));
 ui.resumeBtn.addEventListener('click', () => setPaused(false));
 ui.restartBtn.addEventListener('click', restartGame);
+ui.resultRestartBtn.addEventListener('click', restartGame);
 ui.pauseMapBtn.addEventListener('click', () => toggleMap());
 ui.mapToggle.addEventListener('click', () => toggleMap());
 ui.mapClose.addEventListener('click', () => toggleMap(false));
@@ -638,27 +771,27 @@ ui.bubbles.forEach((b) => b.addEventListener('click', () => {
 window.addEventListener('keydown', (e) => {
   const code = e.code;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) e.preventDefault();
-  if (code === 'KeyM') { if (state.started) toggleMap(); return; }
-  if (code === 'KeyP') { if (state.started) setPaused(!state.paused); return; }
+  if (code === 'KeyM') { if (state.started && !state.ended) toggleMap(); return; }
+  if (code === 'KeyP') { if (state.started && !state.ended) setPaused(!state.paused); return; }
   if (code === 'Escape') {
     if (state.mapOpen) { toggleMap(false); return; }
-    if (state.started && !state.paused) { setPaused(true); return; }
+    if (state.started && !state.ended && !state.paused) { setPaused(true); return; }
     return;
   }
   if (!state.started) {
     if (code === 'Enter' || code === 'Space') startGame();
     return;
   }
-  if (state.paused) return;
+  if (state.paused || state.ended) return;
   if (code === 'KeyE' && !e.repeat) { performInteract(); return; }
   keys.add(code);
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
 window.addEventListener('blur', () => {
-  if (state.started && !state.paused) setPaused(true);
+  if (state.started && !state.ended && !state.paused) setPaused(true);
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && state.started && !state.paused) setPaused(true);
+  if (document.hidden && state.started && !state.ended && !state.paused) setPaused(true);
 });
 
 document.addEventListener('pointerlockchange', () => {
@@ -671,13 +804,13 @@ document.addEventListener('pointerlockchange', () => {
     const was = state.wasLocked;
     state.wasLocked = false;
     if (state.suppressPause) { state.suppressPause = false; return; }
-    if (was && state.started && !state.paused) setPaused(true);
+    if (was && state.started && !state.ended && !state.paused) setPaused(true);
   }
 });
 document.addEventListener('pointerlockerror', () => { state.wasLocked = false; });
 
 document.addEventListener('mousemove', (e) => {
-  if (!state.started || state.paused) return;
+  if (!state.started || state.paused || state.ended || state.mapOpen) return;
   if (document.pointerLockElement === ui.canvas) {
     state.yaw -= (e.movementX || 0) * 0.0022;
     state.pitch = clamp(state.pitch - (e.movementY || 0) * 0.0021, -1.15, 1.15);
@@ -690,7 +823,7 @@ document.addEventListener('mousemove', (e) => {
 });
 
 ui.canvas.addEventListener('pointerdown', (e) => {
-  if (!state.started || state.paused) return;
+  if (!state.started || state.paused || state.ended || state.mapOpen) return;
   if (e.pointerType === 'touch') {
     lookTouch.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { ui.canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
@@ -711,7 +844,7 @@ window.addEventListener('pointercancel', (e) => {
   if (drag.id === e.pointerId) { drag.active = false; drag.id = null; }
 });
 ui.canvas.addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'touch' || !state.started || state.paused) return;
+  if (e.pointerType !== 'touch' || !state.started || state.paused || state.ended) return;
   const t = lookTouch.get(e.pointerId);
   if (!t) return;
   const dx = e.clientX - t.x, dy = e.clientY - t.y;
@@ -720,7 +853,7 @@ ui.canvas.addEventListener('pointermove', (e) => {
   state.pitch = clamp(state.pitch - dy * 0.004, -1.1, 1.1);
 });
 ui.canvas.addEventListener('click', () => {
-  if (!state.started || state.paused) return;
+  if (!state.started || state.paused || state.ended || state.mapOpen) return;
   if (!isTouchDevice) requestLock();
 });
 
@@ -738,7 +871,7 @@ function setJoyFromEvent(e) {
 }
 ui.joy.addEventListener('pointerdown', (e) => {
   e.preventDefault();
-  if (!state.started || state.paused) return;
+  if (!state.started || state.paused || state.ended || state.mapOpen) return;
   joy.id = e.pointerId;
   try { ui.joy.setPointerCapture(e.pointerId); } catch { /* ignore */ }
   setJoyFromEvent(e);
@@ -775,20 +908,21 @@ drawMinimap();
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  const rawDt = Math.max(0, (now - last) / 1000);
+  const dt = Math.min(0.05, rawDt);
   last = now;
 
-  if (state.started && !state.paused) {
+  if (state.started && !state.paused && !state.ended) {
     if (state.toastUntil && now > state.toastUntil) {
       ui.toast.classList.remove('show');
       state.toastUntil = 0;
     }
   }
 
-  if (state.started && !state.paused && !state.mapOpen) {
+  if (state.started && !state.paused && !state.ended && !state.mapOpen) {
     state.playTime += dt;
     if (state.escapeStarted && !state.escapeTimedOut) {
-      state.escapeRemaining = Math.max(0, state.escapeRemaining - dt);
+      state.escapeRemaining = Math.max(0, state.escapeRemaining - Math.min(0.5, rawDt));
       updateEscapeTimer();
       if (state.escapeRemaining <= 0) expireEscape();
     }
