@@ -539,14 +539,14 @@ function finishEscape(outcome) {
 }
 
 function completeEscape() {
-  if (!state.escapeStarted || state.escapeTimedOut || state.completed || state.ended) return;
+  if (!state.escapeStarted || state.escapeTimedOut || state.ended) return;
   state.completed = true;
   state.escapeRemaining = Math.max(0, state.escapeRemaining);
   finishEscape('success');
 }
 
 function expireEscape() {
-  if (!state.escapeStarted || state.escapeTimedOut || state.completed || state.ended) return;
+  if (!state.escapeStarted || state.escapeTimedOut || state.ended) return;
   state.escapeTimedOut = true;
   state.escapeRemaining = 0;
   finishEscape('timeout');
@@ -579,6 +579,7 @@ function performInteract() {
     state.yaw = Math.PI;
     setToast('Tầng 2 · sân thang chung. Hãy đi xuống cầu thang phía đông.', 3200);
     toneMany([392, 523], 0.09, 'triangle', 0.04);
+    updateHUD();
   } else if (p.kind === 'stair-down') {
     state.floor = 1;
     state.x = 8.95;
@@ -586,6 +587,7 @@ function performInteract() {
     state.yaw = Math.PI;
     setToast('Tầng 1 · sảnh chung. Ra cửa chính rồi đi tới taxi.', 3200);
     toneMany([392, 523], 0.09, 'triangle', 0.04);
+    updateHUD();
   } else if (p.kind === 'front-door') {
     openFrontDoor();
   } else if (p.kind === 'taxi') {
@@ -762,7 +764,7 @@ ui.useBtn.addEventListener('click', (e) => { e.preventDefault(); performInteract
 ui.bubbles.forEach((b) => b.addEventListener('click', () => {
   const f = b.dataset.floor;
   if (f === '3') setToast('Bạn đang đứng ở tầng 3 · nhà mình.', 2200);
-  else if (f === '4') setToast('Tầng 4 · sân thượng nằm ngoài lộ trình thoát hiện tại.', 2400);
+  else if (f === '4') setToast('Tầng 4 · sân thượng là cảnh nền ngoài lộ trình thoát hiện tại.', 2400);
   else if (f === '2') setToast('Tầng 2 · hành lang chung. Đi đến cầu thang phía đông.', 2400);
   else setToast('Tầng 1 · sảnh chung, cửa chính và taxi.', 2400);
   tone(520, 0.05, 'sine', 0.025);
@@ -939,7 +941,7 @@ function frame(now) {
 
   camera.position.set(
     state.x,
-    EYE_HEIGHT + Math.sin(state.bob * 2) * 0.016 * state.bobAmp,
+    currentFloorY() + EYE_HEIGHT + Math.sin(state.bob * 2) * 0.016 * state.bobAmp,
     state.z,
   );
   camera.rotation.set(state.pitch, state.yaw, 0);
