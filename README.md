@@ -46,9 +46,11 @@ Trò chơi tự tạm dừng khi mất khóa con trỏ, chuyển sang tab khác 
 
 - Bạn bắt đầu trong căn hộ **3A** (góc trên trái của tầng ba), giữa phòng khách, bếp, phòng ngủ và nhà tắm.
 - Gom đủ **3 món đồ**: va li về quê (phòng ngủ), vé xe khách (bàn ăn) và ảnh gia đình (kệ TV). Mỗi món có dấu chỉ đường và gợi ý tương tác riêng.
-- Nhấn **E** tại cửa 3A để mở cánh cửa duy nhất ra **hành lang tầng ba**. Cửa 3B, 3C và cửa cầu thang đang khóa và sẽ mở ở chương sau.
+- Nhấn **E** tại cửa 3A để mở cánh cửa duy nhất ra **hành lang tầng ba**. Chỉ khi đã gom đủ 3 món và mở cửa 3A mới có thể xuống cầu thang tại **(9.62, 4.37)** sang tầng 2.
+- Kế tiếp đi tới cầu thang tầng 2 tại **(8.95, 4.37)** để xuống sảnh tầng 1, ra **cửa chính** tại **(0, 5.55)** và tới **taxi** tại **(0, 14.3)** để hoàn tất thoát.
+- Đồng hồ **5 phút** bắt đầu ngay khi cửa 3A mở. Tạm dừng, mở bản đồ, đổi tab hoặc rời cửa sổ sẽ dừng cuộc chơi và đồng hồ; nhấn E tại taxi trước khi hết giờ để hoàn tất.
 - **Bản đồ bong bóng** (`M`) là lớp phủ có thể đóng/mở bất cứ lúc nào; đóng bong bóng để tiếp tục đi trong không gian 3D thật. Bản đồ có sơ đồ tầng và vị trí/hướng nhìn của nhân vật.
-- Bấm thử các bong bóng tầng 4 / 2 / 1 để xem ghi chú: các tầng này, cùng đồng hồ đếm ngược 5 phút và taxi, thuộc chương tiếp theo.
+- Bấm thử các bong bóng tầng 4 / 2 / 1 để xem ghi chú: tầng 4 thuộc khu vực ngoài lộ trình, còn tầng 2 và tầng 1 là các điểm trên tuyến thoát hiện tại.
 
 ### Cấu trúc mã nguồn
 

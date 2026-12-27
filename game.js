@@ -31,6 +31,7 @@ const ui = {
   pauseBtn: $('#pause-btn'),
   resumeBtn: $('#resume-btn'),
   restartBtn: $('#restart-btn'),
+  escapeTimer: $('#escape-timer'),
   pauseMapBtn: $('#pause-map-btn'),
   soundBtn: $('#sound-toggle'),
   useBtn: $('#touch-use'),
@@ -160,7 +161,7 @@ function updateHUD() {
   const all = count === ITEM_ORDER.length;
   let text, icon, done = false;
   if (all && state.doorOpen) {
-    text = 'Sẵn sàng rời tầng 3. Cầu thang xuống tầng 2 ở cuối hành lang (mở ở chương sau).';
+    text = 'Sẵn sàng thoát: cầu thang xuống tầng 2 ở cuối hành lang.';
     icon = '✓';
     done = true;
   } else if (all) {
@@ -375,7 +376,7 @@ function checkComplete() {
   const all = ITEM_ORDER.every((id) => state.collected[id]);
   if (all && state.doorOpen && !state.completed) {
     state.completed = true;
-    setToast('Đã gom đủ đồ và mở cửa 3A. Tầng 3 hoàn tất — cầu thang tầng 2 mở ở chương tiếp theo.', 4800);
+    setToast('Đã gom đủ đồ và mở cửa 3A. Tầng 3 hoàn tất — đi tới cầu thang tầng 2.', 4800);
     toneMany([523, 659, 784, 1047], 0.11, 'triangle', 0.055);
   }
 }
@@ -398,12 +399,51 @@ function openDoor() {
   state.doorOpen = true;
   state.escapeStarted = true;
   state.escapeRemaining = 300;
+  state.escapeTimedOut = false;
+  updateEscapeTimer();
   ui.escapeTimer?.classList.remove('hidden');
   setToast('Cửa 3A đã mở — năm phút bắt đầu. Chạy xuống cầu thang tầng 2!', 3600);
   tone(190, 0.28, 'sawtooth', 0.028, 0);
   tone(130, 0.4, 'sine', 0.045, 0.14);
   updateHUD();
   checkComplete();
+}
+
+function formatEscapeTime(seconds) {
+  const safe = Math.max(0, Math.ceil(seconds));
+  const minutes = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function updateEscapeTimer() {
+  if (!ui.escapeTimer) return;
+  const value = ui.escapeTimer.querySelector('b');
+  if (value) value.textContent = formatEscapeTime(state.escapeRemaining);
+  ui.escapeTimer.classList.toggle('urgent', state.escapeStarted && state.escapeRemaining <= 60);
+}
+
+function completeEscape() {
+  if (!state.escapeStarted || state.escapeTimedOut) return;
+  state.completed = true;
+  state.escapeRemaining = Math.max(0, state.escapeRemaining);
+  updateEscapeTimer();
+  setPaused(true);
+  ui.pause.classList.remove('show');
+  ui.pause.setAttribute('aria-hidden', 'true');
+  ui.toast.classList.remove('show');
+  setToast(`Thoát thành công — bạn lên taxi còn ${formatEscapeTime(state.escapeRemaining)}!`, 9000);
+  toneMany([523, 659, 784, 1047], 0.11, 'triangle', 0.055);
+}
+
+function expireEscape() {
+  if (!state.escapeStarted || state.escapeTimedOut) return;
+  state.escapeTimedOut = true;
+  state.escapeRemaining = 0;
+  updateEscapeTimer();
+  setPaused(true);
+  setToast('Hết giờ — tuyến thoát thất bại. Chơi lại để ra khỏi ngôi nhà.', 9000);
+  toneMany([220, 174, 130], 0.16, 'square', 0.04);
 }
 
 function performInteract() {
@@ -459,7 +499,7 @@ function updateDoor(dt) {
     const t = state.doorT;
     const e = 1 - Math.pow(1 - t, 3);
     props.doorPivot.rotation.y = -1.62 * e;
-    if (t > 0.24) props.doorCollider.enabled = false;
+    if (t > 0.16) props.doorCollider.enabled = false;
   }
 }
 
@@ -525,8 +565,15 @@ function resetGame() {
   state.prompt = null;
   state.completed = false;
   state.playTime = 0;
+  state.floor = 3;
   state.zone = 'hall';
   state.hallGreeted = false;
+  state.escapeStarted = false;
+  state.escapeRemaining = 300;
+  state.escapeTimedOut = false;
+  ui.escapeTimer?.classList.remove('urgent');
+  updateEscapeTimer();
+  ui.escapeTimer?.classList.add('hidden');
   ui.prompt.classList.remove('show');
   updateZone();
   updateHUD();
@@ -582,9 +629,9 @@ ui.useBtn.addEventListener('click', (e) => { e.preventDefault(); performInteract
 ui.bubbles.forEach((b) => b.addEventListener('click', () => {
   const f = b.dataset.floor;
   if (f === '3') setToast('Bạn đang đứng ở tầng 3 · nhà mình.', 2200);
-  else if (f === '4') setToast('Tầng 4 · sân thượng chưa mở trong bản dựng tầng 3.', 2400);
-  else if (f === '2') setToast('Tầng 2 · hàng xóm sẽ mở ở chương tiếp theo.', 2400);
-  else setToast('Tầng 1 · sảnh & taxi sẽ mở ở chương tiếp theo.', 2400);
+  else if (f === '4') setToast('Tầng 4 · sân thượng nằm ngoài lộ trình thoát hiện tại.', 2400);
+  else if (f === '2') setToast('Tầng 2 · hành lang chung. Đi đến cầu thang phía đông.', 2400);
+  else setToast('Tầng 1 · sảnh chung, cửa chính và taxi.', 2400);
   tone(520, 0.05, 'sine', 0.025);
 }));
 
@@ -740,6 +787,11 @@ function frame(now) {
 
   if (state.started && !state.paused && !state.mapOpen) {
     state.playTime += dt;
+    if (state.escapeStarted && !state.escapeTimedOut) {
+      state.escapeRemaining = Math.max(0, state.escapeRemaining - dt);
+      updateEscapeTimer();
+      if (state.escapeRemaining <= 0) expireEscape();
+    }
     updatePlayer(dt);
     updateDoor(dt);
     updateZone();
