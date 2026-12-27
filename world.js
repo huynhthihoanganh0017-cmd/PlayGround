@@ -272,8 +272,66 @@ export function buildWorld(scene, renderer, { mobile = false } = {}) {
     std, basic, M, T,
   };
   const props = buildProps(kit);
+  const globalObjects = new Set([sun, sun.target, ...scene.children.filter((o) => o.isHemisphereLight)]);
+  const floor3Objects = scene.children.filter((o) => !globalObjects.has(o));
+  const floor3Set = new Set(floor3Objects);
   const lowerFloors = buildLowerFloors(kit);
   lowerFloors.exterior = buildExterior(kit, lowerFloors);
 
-  return { colliders, props, lowerFloors, T, M, lights, sun };
+  /* ── floor culling ────────────────────────────────────────
+     Only the floor the player is standing on (plus the shared stair
+     shaft, facade and street when below) is sent to the GPU. This keeps
+     the first-person view fluid on phones while leaving the geometry
+     untouched. Big slabs/walls and anything around the stairwell stay
+     visible on both lower floors so the stairwell never opens onto a void. */
+  const floorGroups = {
+    3: new THREE.Group(),
+    2: new THREE.Group(),
+    1: new THREE.Group(),
+    shared: new THREE.Group(),
+  };
+  floorGroups[3].name = 'floor3';
+  floorGroups[2].name = 'floor2';
+  floorGroups[1].name = 'floor1';
+  floorGroups.shared.name = 'lowerShared';
+  scene.add(floorGroups[3], floorGroups[2], floorGroups[1], floorGroups.shared);
+
+  const lowerObjects = scene.children.filter((o) => !globalObjects.has(o) && !floor3Set.has(o)
+    && !Object.values(floorGroups).includes(o));
+  // Everything built before the lower floors belongs to the flat and hallway on floor 3.
+  floor3Objects.forEach((o) => floorGroups[3].add(o));
+
+  scene.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  const span = new THREE.Vector3();
+  for (const o of lowerObjects) {
+    let home;
+    if (o.isLight) {
+      const y = o.getWorldPosition(new THREE.Vector3()).y;
+      home = y <= -3.55 ? floorGroups[1] : y >= -3.42 ? floorGroups[2] : floorGroups.shared;
+    } else {
+      box.setFromObject(o);
+      if (box.isEmpty()) {
+        home = floorGroups.shared;
+      } else {
+        box.getSize(span);
+        const stairwell = box.max.x > 8.0 && box.max.z > 3.0 && box.min.z < 5.8 && box.min.y < -2.8;
+        if (span.x > 3.2 || span.z > 3.2 || stairwell) home = floorGroups.shared;
+        else if (box.max.y <= -3.55) home = floorGroups[1];
+        else if (box.min.y >= -3.42) home = floorGroups[2];
+        else home = floorGroups.shared;
+      }
+    }
+    home.add(o);
+  }
+
+  function setFloorVisibility(floor) {
+    floorGroups[3].visible = floor === 3;
+    floorGroups.shared.visible = floor !== 3;
+    floorGroups[2].visible = floor === 2;
+    floorGroups[1].visible = floor === 1;
+  }
+  setFloorVisibility(3);
+
+  return { colliders, props, lowerFloors, T, M, lights, sun, floorGroups, setFloorVisibility };
 }

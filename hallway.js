@@ -162,7 +162,7 @@ export function buildHallway(ctx) {
     addCyl(0.04, 0.04, 0.01, F.mustard, -0.08, 0.44, 0.137, { parent: g, seg: 12, rx: Math.PI / 2, cast: false });
     const mk = marker(g, 1.3);
     const col = addCollider({ minX: -7.34, maxX: -6.76, minZ: 0.48, maxZ: 0.96, minY: 0, maxY: 0.78, owner: 'bag', blocksSight: false });
-    items.bag = { id: 'bag', name: 'Va li về quê', detail: 'Chiếc va li đã sẵn sàng — mang theo về quê thôi.', prompt: 'Nhặt va li về quê', pos: new THREE.Vector3(-7.05, 0.5, 0.72), group: g, collider: col, collected: false, phase: 0.2, ...mk };
+    items.bag = { id: 'bag', name: 'Va li về quê', where: 'phòng ngủ', detail: 'Chiếc va li đã sẵn sàng — mang theo về quê thôi.', prompt: 'Nhặt va li về quê', pos: new THREE.Vector3(-7.05, 0.5, 0.72), group: g, collider: col, collected: false, phase: 0.2, ...mk };
   }
   // 2. bus ticket on the dining table
   {
@@ -172,7 +172,7 @@ export function buildHallway(ctx) {
     addBox(0.25, 0.006, 0.12, std('#d9cfb7', 0.8), 0, 0.0, 0, { parent: g, ry: 0.42, cast: false });
     addPlane(0.235, 0.11, basic({ map: ticketTexture(), toneMapped: false }), 0, 0.009, 0, { parent: g, rx: -Math.PI / 2, rz: 0.42 });
     const mk = marker(g, 0.24);
-    items.ticket = { id: 'ticket', name: 'Vé xe khách', detail: 'Vé xe quê 06:30 — không thể quên.', prompt: 'Lấy vé xe khách', pos: new THREE.Vector3(-4.78, 0.84, -0.38), group: g, collider: null, collected: false, phase: 1.7, ...mk };
+    items.ticket = { id: 'ticket', name: 'Vé xe khách', where: 'bàn ăn', detail: 'Vé xe quê 06:30 — không thể quên.', prompt: 'Lấy vé xe khách', pos: new THREE.Vector3(-4.78, 0.84, -0.38), group: g, collider: null, collected: false, phase: 1.7, ...mk };
   }
   // 3. framed family photo on the TV console
   {
@@ -184,7 +184,7 @@ export function buildHallway(ctx) {
     addPlane(0.26, 0.2, basic({ map: photoTexture(), toneMapped: false }), 0, 0.125, 0.017, { parent: g });
     addBox(0.26, 0.02, 0.1, M.woodDark, 0, 0.01, -0.06, { parent: g, rx: -0.5, cast: false });
     const mk = marker(g, 0.43);
-    items.photo = { id: 'photo', name: 'Ảnh gia đình', detail: 'Tấm ảnh gia đình — đi đâu cũng phải mang theo.', prompt: 'Lấy ảnh gia đình', pos: new THREE.Vector3(-7.42, 0.74, -0.72), group: g, collider: null, collected: false, phase: 3.1, ...mk };
+    items.photo = { id: 'photo', name: 'Ảnh gia đình', where: 'kệ TV', detail: 'Tấm ảnh gia đình — đi đâu cũng phải mang theo.', prompt: 'Lấy ảnh gia đình', pos: new THREE.Vector3(-7.42, 0.74, -0.72), group: g, collider: null, collected: false, phase: 3.1, ...mk };
   }
 
   function update(dt, time) {

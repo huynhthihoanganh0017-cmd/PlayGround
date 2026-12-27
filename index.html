@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#101624">
-  <title>The Soul Of Karma — Tầng 3: Nhà mình</title>
+  <title>Game Thử Map 3D — The Soul Of Karma · Map 01 Nhà mình</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101624'/%3E%3Cpath d='M32 10l5.6 16.4L54 32l-16.4 5.6L32 54l-5.6-16.4L10 32l16.4-5.6z' fill='%239ae3cb'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261227b">
 </head>
 <body>
-  <main id="game-shell" aria-label="The Soul Of Karma: Tầng 3 nhà mình">
+  <main id="game-shell" aria-label="Game Thử Map 3D — The Soul Of Karma: Map 01 Nhà mình">
     <canvas id="game" aria-label="Bản đồ 3D tầng ba, góc nhìn thứ nhất"></canvas>
 
     <div class="vignette" aria-hidden="true"></div>
@@ -18,7 +18,7 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark">✦</span>
-        <div><b>THE SOUL OF KARMA</b><small>MAP 01 · TẦNG BA NHÀ MÌNH</small></div>
+        <div><b>GAME THỬ MAP 3D · THE SOUL OF KARMA</b><small>MAP 01 · NHÀ MÌNH · TẦNG 3 → TẦNG 2 → TẦNG 1 → TAXI</small></div>
       </div>
       <div class="floor-pill"><span class="pulse"></span><span id="floor-label">TẦNG 3 · NHÀ MÌNH</span></div>
       <div id="escape-timer" class="escape-timer hidden" aria-live="polite"><small>THỜI GIAN THOÁT</small><b>05:00</b></div>
@@ -46,7 +46,7 @@
     <section class="mission-card" aria-label="Nhiệm vụ">
       <div class="mission-heading">
         <span>✦</span>
-        <div><small>NHIỆM VỤ · MAP 01</small><strong id="mission-title">Gom đồ về quê</strong></div>
+        <div><small>NHIỆM VỤ · MAP 01 · NHÀ MÌNH</small><strong id="mission-title">Gom đồ về quê</strong></div>
       </div>
       <div id="item-list" class="item-list"></div>
       <div class="mission-step"><span class="step-icon" id="step-icon">⌂</span><span id="mission-step">Tìm đủ 3 món đồ, rồi mở cửa 3A ra hành lang.</span></div>
@@ -99,7 +99,7 @@
           <div class="plan-legend">
             <span><i class="lg lg-you"></i>Bạn ở đây</span>
             <span><i class="lg lg-door"></i>Cửa nhà (E)</span>
-            <span><i class="lg lg-lock"></i>Khóa · màn sau</span>
+            <span><i class="lg lg-lock"></i>Cửa 3B / 3C khóa</span>
           </div>
           <p class="plan-caption">Bong bóng bản đồ có thể thu gọn bất cứ lúc nào để bước đi trong không gian 3D thật.</p>
         </div>
@@ -130,7 +130,35 @@
         </div>
       </div>
     </div>
+    <div id="boot-error" class="boot-error" role="alert" aria-hidden="true">
+      <div class="boot-card">
+        <div class="eyebrow"><span>⚠</span> CHƯA VÀO ĐƯỢC NHÀ 3D</div>
+        <h2>Khung cảnh 3D chưa tải được.</h2>
+        <p>Hãy bấm <b>Tải lại</b>. Nếu vẫn lỗi, kiểm tra trình duyệt đã bật WebGL / tăng tốc phần cứng, hoặc mở bằng Chrome / Safari phiên bản mới.</p>
+        <p class="boot-detail" data-boot-detail></p>
+        <div class="result-actions"><button id="boot-reload" class="primary-btn" type="button">↻ TẢI LẠI</button></div>
+      </div>
+    </div>
   </main>
-  <script type="module" src="game.js"></script>
+  <script>
+    (function () {
+      var box = document.getElementById('boot-error');
+      var detail = box.querySelector('[data-boot-detail]');
+      document.getElementById('boot-reload').addEventListener('click', function () { location.reload(); });
+      function show(msg) {
+        if (window.__karma) return;
+        if (msg && detail) detail.textContent = msg;
+        box.classList.add('show');
+        box.setAttribute('aria-hidden', 'false');
+      }
+      window.addEventListener('error', function (e) {
+        if (window.__karma) return;
+        if (e.target && e.target.tagName === 'SCRIPT') show('Không tải được tệp game. Hãy kiểm tra kết nối rồi tải lại.');
+        else if (e.message) show('Chi tiết: ' + e.message);
+      }, true);
+      setTimeout(function () { if (!window.__karma) show('Mã nguồn game chưa khởi động sau 15 giây.'); }, 15000);
+    })();
+  </script>
+  <script defer src="./app.bundle.js?v=20261227b"></script>
 </body>
 </html>
